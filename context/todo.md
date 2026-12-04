@@ -2,12 +2,25 @@
 
 Phases are in priority order. Each ends with something usable. Tick items here, then move finished phases or items to `done.md`.
 
-## Phase 0: Setup
-- [ ] Owner: after the next production deploy, confirm the `supabase-keepalive` schedule is listed on Vercel's **Schedules** page and that **Run Schedule** succeeds.
+## Where we left off (2026-12-05)
+- **Branch:** `phase1-troubleshooting-log` (not merged into `main`, not pushed to GitHub). The live site still runs Phase 0 from `main`.
+- **Database:** the Phase 1 migration (`supabase/migrations/20261205000000_troubleshooting_log.sql`) **is applied to the live database**. Checked from outside with the publishable key: anon can read printers, reports, entries and search; can't read emails or feedback; can't write printers. All tables are still empty.
+- **Built on the branch so far:** the migration, its access test (`npm run test:db`, also in CI), and the `/privacy` page (contact `st198561@stud.uni-stuttgart.de`). No sign-in or printer UI yet.
+- **Owner's setup, in progress (Google sign-in):**
+  - [x] Google Cloud project and OAuth web client created.
+  - [ ] Client ID and secret pasted into Supabase → Authentication → Sign In / Providers → Google; **Email** provider turned off.
+  - [ ] Supabase → Authentication → URL Configuration: Site URL `https://itech-3d-printing-lab.vercel.app`; Redirect URLs `http://localhost:5173/**` and `https://itech-3d-printing-lab-*-orion-27ce.vercel.app/**`.
+  - [ ] Owner's Google account added under Google Auth Platform → Audience → Test users (app stays in Testing mode for now).
+  - [ ] After the owner's first sign-in, make them manager in the Supabase SQL editor: `update public.profiles set role = 'manager' where email = '<owner's Google email>';`
+- **Next to build, in order:** sign-in (Google button, session and profile/role hooks, signed-in menu), then printers list and page, issue timeline with uploads, reports and the feedback button, live sync/search/installable app, the weekly backup workflow, the legacy import, and the QR sheet. Test everything with a printer named "TEST printer" and delete it afterwards.
+- **Notes for the next session:**
+  - Agents running `npx supabase db push --remote` must add `--yes`, and only after the owner approves the migration; run `npm run test:db` first.
+  - The report form must label the name field "Your name (optional, shown to everyone)": reports are public.
+  - Embedding `profiles(name)` in entry queries works for visitors who aren't signed in (the name comes back null), so one query serves both.
 
 ## Phase 1: Troubleshooting log (replaces the legacy app)
-- [ ] Auth: Google or Microsoft sign-in (depends on university accounts); `profiles` with role `manager` | `user`.
-- [ ] Row-level security for every table (see data_model.md).
+- [ ] Auth: Google sign-in; `profiles` with role `manager` | `user`; managers promote others in the app. *(Database side done; UI and Google setup pending.)*
+- [x] Row-level security for every table (see data_model.md).
 - [ ] Printers list and page: status (OK / Degraded / Down / Maintenance), model, location, notes.
 - [ ] Issues: open → resolved with a one-line summary; timeline of entries (Note / Tried / Result / Fix) with photos and videos.
 - [ ] Shrink photos in the browser before upload; cap videos at 50 MB.
@@ -17,6 +30,8 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 - [ ] Lab users can report a problem; managers sort reports into issues.
 - [ ] Feedback button on every page → `feedback` table; manager inbox page.
 - [ ] Installable on phones (vite-plugin-pwa, manifest, icons).
+- [x] `/privacy` page: what's stored, who sees it, how to get it deleted (EU users, so GDPR applies).
+- [ ] Publish the Google app (owner, later): Branding needs homepage `https://itech-3d-printing-lab.vercel.app` and privacy link `https://itech-3d-printing-lab.vercel.app/privacy`. Until then it stays in Testing mode: add each manager under Audience → Test users (max 100).
 - [ ] Weekly database backup via GitHub Actions, set up **before** the legacy import (one project holds the only copy of real data; the free plan has no downloadable backups).
 - [ ] `scripts/import-legacy.ts`: move `data/db.json` and `data/media/` into Supabase.
 - [ ] QR sticker for each printer linking to its page (printable sheet).
@@ -55,5 +70,4 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 
 ## Open questions for the owner
 - Printer models in the lab (decides the assistant's trusted help sites)?
-- Google or Microsoft university accounts?
-- How many managers? Should lab users sign in just to read?
+- How many managers besides the owner? (They can be promoted in the app.)

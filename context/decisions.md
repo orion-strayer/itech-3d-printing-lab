@@ -15,3 +15,8 @@ One line each: date, decision, why.
 - 2026-12-04: Roboto (Light body) and a navy/blue/gray/white palette, chosen by the owner. Roboto is self-hosted via `@fontsource/roboto`, so no font request goes to Google and nothing extra lives in `assets/fonts/`.
 - 2026-12-04: Keep the legacy entry kinds (Note / Tried / Result / Fix). They already work for the owner and map directly into the new database.
 - 2026-12-04: Use Vercel Schedules (`schedules` in `app/vercel.json`), not the legacy Cron Jobs (`crons`). Vercel deprecated Cron Jobs; Schedules add run history and a Run button. Path target with GET, so the route and `CRON_SECRET` check are unchanged.
+- 2026-12-05: Google sign-in (owner's choice). Works with any Google account, free, no email limits. Email/password sign-up is turned off in Supabase so Google is the only way in.
+- 2026-12-05: Printers, issues and entries are readable without signing in (owner's choice), so a QR scan opens a printer's log instantly. Author names show only to signed-in users.
+- 2026-12-05: Anyone can report a problem without signing in (owner's choice). Reports go to their own `reports` table, which managers turn into issues, so the log itself stays manager-written. Reports and their photos are visible to everyone (owner's choice), so people can see a problem was already reported. Report photos: images only, 10 MB.
+- 2026-12-05: Migrations are tested in an in-memory Postgres (PGlite) with Supabase stubs before every push (`npm run test:db`), because the only database holds real data.
+- 2026-12-05: Google sign-in stays in Testing mode for now (owner's choice): only listed test users can sign in, which is enough while only managers sign in. Publishing needs the /privacy page live with a contact email.

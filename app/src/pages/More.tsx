@@ -1,4 +1,4 @@
-import { NavLink, Stack, Title } from '@mantine/core'
+import { Anchor, NavLink, Stack, Title } from '@mantine/core'
 import { IconChevronRight } from '@tabler/icons-react'
 import { Link } from 'react-router'
 import { secondaryNav } from '../nav'
@@ -20,6 +20,9 @@ export function More() {
           />
         )
       })}
+      <Anchor component={Link} to="/privacy" size="sm" c="dimmed" mt="md" px="sm">
+        Privacy
+      </Anchor>
     </Stack>
   )
 }

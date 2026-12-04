@@ -2,7 +2,13 @@
 
 Newest first. One line per item, with the date.
 
+## Phase 1: Troubleshooting log (in progress)
+- 2026-12-05: Applied migration `20261205000000_troubleshooting_log.sql` to the live database: profiles (auto-created on sign-in), printers, issues, entries, reports, feedback, `search_issues()`, role functions, Realtime, and the `media` and `report-photos` storage buckets, all with row-level security. Checked against the live database with the publishable key.
+- 2026-12-05: Added `npm run test:db`: runs all migrations in an in-memory Postgres (PGlite) and checks 44 access rules for visitors, lab users and managers. Runs in CI.
+- 2026-12-05: Added the `/privacy` page (linked from the sidebar and the More page), needed before publishing Google sign-in.
+
 ## Phase 0: Setup
+- 2026-12-04: Vercel Schedule `supabase-keepalive` deployed; a manual run succeeded. Phase 0 complete.
 - 2026-12-04: Live at https://itech-3d-printing-lab.vercel.app: GitHub repo `orion-strayer/itech-3d-printing-lab`, Supabase project `ddbbsoxnvhfkzjglggxa` with the `ping()` migration pushed, Vercel env vars set. Home shows "Database: connected"; `/api/keepalive` is deployed and rejects requests without `CRON_SECRET`.
 - 2026-12-04: Moved the local prototype (server.js, public/, start.bat) into `legacy/`; it still runs and reads the root `data/` folder.
 - 2026-12-04: Scaffolded `app/` (Vite, React, TypeScript, Mantine, React Router, TanStack Query, Supabase client) with a responsive shell: sidebar on laptops, bottom tab bar on phones, placeholder pages for every section.

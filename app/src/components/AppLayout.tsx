@@ -1,4 +1,4 @@
-import { AppShell, Group, NavLink, Text, UnstyledButton, Image, Divider } from '@mantine/core'
+import { Anchor, AppShell, Group, NavLink, Text, UnstyledButton, Image, Divider } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router'
 import { moreNav, primaryNav, secondaryNav, type NavItem } from '../nav'
@@ -49,6 +49,9 @@ export function AppLayout() {
         {secondaryNav.map((item) => (
           <SidebarLink key={item.to} item={item} pathname={pathname} />
         ))}
+        <Anchor component={RouterNavLink} to="/privacy" size="sm" c="dimmed" mt="auto" p="sm">
+          Privacy
+        </Anchor>
       </AppShell.Navbar>
 
       <AppShell.Main>
