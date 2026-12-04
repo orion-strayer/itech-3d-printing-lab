@@ -1,0 +1,71 @@
+import { createBrowserRouter } from 'react-router'
+import { AppLayout } from './components/AppLayout'
+import { Home } from './pages/Home'
+import { More } from './pages/More'
+import { Placeholder } from './pages/Placeholder'
+
+export const router = createBrowserRouter([
+  {
+    element: <AppLayout />,
+    children: [
+      { path: '/', element: <Home /> },
+      {
+        path: '/printers',
+        element: (
+          <Placeholder
+            title="Printers"
+            phase={1}
+            description="Each printer's status, open issues and full troubleshooting history."
+          />
+        ),
+      },
+      {
+        path: '/book',
+        element: (
+          <Placeholder
+            title="Book a printer"
+            phase={3}
+            description="Reserve a printer, with a warning when it has an open issue."
+          />
+        ),
+      },
+      {
+        path: '/learn',
+        element: (
+          <Placeholder
+            title="Learn"
+            phase={5}
+            description="How to slice a print, use the printers and fix common problems."
+          />
+        ),
+      },
+      { path: '/more', element: <More /> },
+      {
+        path: '/announcements',
+        element: <Placeholder title="Announcements" phase={4} description="News from the lab." />,
+      },
+      {
+        path: '/faq',
+        element: (
+          <Placeholder title="FAQ & lab rules" phase={4} description="Common questions and the rules of the lab." />
+        ),
+      },
+      {
+        path: '/wishlist',
+        element: (
+          <Placeholder title="Order wishlist" phase={6} description="Suggest supplies or tools for the lab to buy." />
+        ),
+      },
+      {
+        path: '/inventory',
+        element: (
+          <Placeholder title="Inventory" phase={6} description="Filament, tools and spare parts in the lab." />
+        ),
+      },
+      {
+        path: '*',
+        element: <Placeholder title="Page not found" phase={0} description="This page doesn't exist." />,
+      },
+    ],
+  },
+])

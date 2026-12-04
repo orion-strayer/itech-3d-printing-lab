@@ -1,0 +1,78 @@
+import { AppShell, Group, NavLink, Text, UnstyledButton, Image, Divider } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
+import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router'
+import { moreNav, primaryNav, secondaryNav, type NavItem } from '../nav'
+import classes from './AppLayout.module.css'
+
+function isActive(pathname: string, to: string) {
+  return to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`)
+}
+
+function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
+  const Icon = item.icon
+  return (
+    <NavLink
+      component={RouterNavLink}
+      to={item.to}
+      label={item.label}
+      leftSection={<Icon size={20} stroke={1.6} />}
+      active={isActive(pathname, item.to)}
+    />
+  )
+}
+
+export function AppLayout() {
+  const { pathname } = useLocation()
+  const isMobile = useMediaQuery('(max-width: 48em)', true)
+  const onMorePage =
+    pathname === moreNav.to || secondaryNav.some((item) => isActive(pathname, item.to))
+
+  return (
+    <AppShell
+      header={{ height: 56 }}
+      navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: true } }}
+      footer={{ height: 64, collapsed: !isMobile }}
+      padding="md"
+    >
+      <AppShell.Header>
+        <Group h="100%" px="md" gap="sm">
+          <Image src="/icons/icon.svg" alt="" w={28} h={28} />
+          <Text fw={500}>ITECH 3D Printing Lab</Text>
+        </Group>
+      </AppShell.Header>
+
+      <AppShell.Navbar p="xs">
+        {primaryNav.map((item) => (
+          <SidebarLink key={item.to} item={item} pathname={pathname} />
+        ))}
+        <Divider my="xs" />
+        {secondaryNav.map((item) => (
+          <SidebarLink key={item.to} item={item} pathname={pathname} />
+        ))}
+      </AppShell.Navbar>
+
+      <AppShell.Main>
+        <Outlet />
+      </AppShell.Main>
+
+      <AppShell.Footer className={classes.tabBar}>
+        {[...primaryNav, moreNav].map((item) => {
+          const Icon = item.icon
+          const active = item === moreNav ? onMorePage : isActive(pathname, item.to)
+          return (
+            <UnstyledButton
+              key={item.to}
+              component={RouterNavLink}
+              to={item.to}
+              className={classes.tab}
+              data-active={active || undefined}
+            >
+              <Icon size={24} stroke={1.6} />
+              <span>{item.label}</span>
+            </UnstyledButton>
+          )
+        })}
+      </AppShell.Footer>
+    </AppShell>
+  )
+}

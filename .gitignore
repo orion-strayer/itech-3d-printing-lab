@@ -1,0 +1,24 @@
+# Lab data from the legacy app (notes, videos, backups): back this folder up separately.
+# scripts/import-legacy.ts reads it once to move everything into Supabase.
+data/
+
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.vercel/
+.claude/settings.local.json
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+*.log

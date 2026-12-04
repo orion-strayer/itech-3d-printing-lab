@@ -1,0 +1,9 @@
+/* Body text is Roboto Light; bold text uses Medium. See context/graphic_design.md. */
+body {
+  font-weight: 300;
+}
+
+b,
+strong {
+  font-weight: 500;
+}
