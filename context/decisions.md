@@ -3,7 +3,7 @@
 One line each: date, decision, why.
 
 - 2026-12-04: Host in the cloud (Vercel + Supabase), not on a lab PC. eduroam stops phones from reaching a PC on the same Wi-Fi; a cloud app only needs outgoing HTTPS.
-- 2026-12-04: Stay on Supabase despite free-plan pausing; a daily Vercel cron pings the database. Cheaper than switching; the owner already knows Supabase.
+- 2026-12-04: Stay on Supabase despite free-plan pausing; a daily Vercel Schedule pings the database. Cheaper than switching; the owner already knows Supabase.
 - 2026-12-04: One Supabase project for development, previews and the live site; no local Docker database. The free plan allows 2 active projects and the owner's other app uses one. Safety comes from test-data rules, reviewed migrations and a weekly backup set up before the legacy import (see workflow.md).
 - 2026-12-04: React + Vite SPA (not Next.js), Mantine UI, React Router, TanStack Query. Few moving parts; Mantine has mobile-friendly forms, dates and modals built in.
 - 2026-12-04: App and its tool configs live in `app/`; no `config/` folder. npm, Vite, TypeScript and Vercel expect configs next to `package.json`. Vercel Root Directory = `app`.
@@ -14,3 +14,4 @@ One line each: date, decision, why.
 - 2026-12-04: One request per diagnosis with the history packed in, rather than a multi-step agent. One printer's history fits easily; open models are less reliable at tool loops.
 - 2026-12-04: Roboto (Light body) and a navy/blue/gray/white palette, chosen by the owner. Roboto is self-hosted via `@fontsource/roboto`, so no font request goes to Google and nothing extra lives in `assets/fonts/`.
 - 2026-12-04: Keep the legacy entry kinds (Note / Tried / Result / Fix). They already work for the owner and map directly into the new database.
+- 2026-12-04: Use Vercel Schedules (`schedules` in `app/vercel.json`), not the legacy Cron Jobs (`crons`). Vercel deprecated Cron Jobs; Schedules add run history and a Run button. Path target with GET, so the route and `CRON_SECRET` check are unchanged.

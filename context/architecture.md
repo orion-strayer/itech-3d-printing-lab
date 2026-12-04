@@ -6,7 +6,7 @@ Phone / laptop browser (installable web app)
    ▼
 Vercel (free)            Supabase (free)
  app/dist  static SPA     Postgres + row-level security
- app/api   cron function  Auth (Google/Microsoft sign-in)
+ app/api   keep-alive fn  Auth (Google/Microsoft sign-in)
    │ daily ping ───────►  Storage (photos, videos)
                           Realtime (live sync)
                           Edge Functions ──► LLM API (SAIA / Blablador) + web search API
@@ -15,7 +15,7 @@ Vercel (free)            Supabase (free)
 ## Why this shape
 - No server of our own: the browser talks to Supabase directly, and row-level security decides what each user may read or write.
 - Anything secret (LLM keys, search API key) lives in Supabase Edge Functions, never in the browser.
-- The free Supabase project pauses after 7 idle days; `app/api/keepalive.ts` runs daily (Vercel cron) and calls `public.ping()`.
+- The free Supabase project pauses after 7 idle days; `app/api/keepalive.ts` runs daily (Vercel Schedule `supabase-keepalive`) and calls `public.ping()`.
 
 ## Folders
 - `app/src/main.tsx`: providers (Mantine, TanStack Query, router).

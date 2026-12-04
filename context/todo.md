@@ -2,12 +2,8 @@
 
 Phases are in priority order. Each ends with something usable. Tick items here, then move finished phases or items to `done.md`.
 
-## Phase 0: Setup (remaining steps need the owner's accounts)
-- [ ] Create a private GitHub repo and push.
-- [ ] Create one free Supabase project, `itech-3d-printing-lab` (see workflow.md → Account setup).
-- [ ] Apply migrations: `npx supabase link --project-ref <ref>` then `npx supabase db push`.
-- [ ] Create the Vercel project from the GitHub repo, Root Directory `app`, and add the prod environment variables and `CRON_SECRET`.
-- [ ] Check the deployed home page shows "Database: connected", and that `/api/keepalive` shows up under Vercel → Settings → Cron Jobs.
+## Phase 0: Setup
+- [ ] Owner: after the next production deploy, confirm the `supabase-keepalive` schedule is listed on Vercel's **Schedules** page and that **Run Schedule** succeeds.
 
 ## Phase 1: Troubleshooting log (replaces the legacy app)
 - [ ] Auth: Google or Microsoft sign-in (depends on university accounts); `profiles` with role `manager` | `user`.

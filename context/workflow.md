@@ -11,14 +11,14 @@ Run from `app/` unless noted.
 | Typecheck + build | `npm run build` |
 | New migration (repo root) | `npx supabase migration new <name>` |
 | Point the CLI at a project (repo root) | `npx supabase link --project-ref <ref>` |
-| Apply migrations to the linked project (repo root) | `npx supabase db push` |
+| Apply migrations to the linked project (repo root; without `--remote` the CLI targets a local Docker database we don't use) | `npx supabase db push --remote` |
 | Legacy app (repo root) | `node legacy/server.js` |
 
 There is **one** Supabase project, shared by local development, Vercel previews and the live site, and it holds the real lab data. Local development connects to it through `app/.env.local` (copy `app/.env.example`). No Docker or local database needed.
 
 ### Working safely with one database
 - Test with a clearly named test printer (e.g. "TEST printer") and delete test data when done. Never edit or delete real printers, issues or entries to test something.
-- Show the owner each new migration before running `db push`; prefer additive changes (new tables/columns) over renames and drops.
+- Show the owner each new migration before running `db push --remote`; prefer additive changes (new tables/columns) over renames and drops.
 - Make sure the weekly backup has run recently before any migration that changes or removes existing data.
 - Anything done on a Vercel preview link writes to the real database.
 
@@ -33,7 +33,7 @@ There is **one** Supabase project, shared by local development, Vercel previews 
 
 ## Account setup (one time, done by the owner)
 1. **GitHub:** create a private repo and push.
-2. **Supabase:** create one project, `itech-3d-printing-lab` (free plan, region close to the lab, e.g. Frankfurt). From the repo root: `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`.
+2. **Supabase:** create one project, `itech-3d-printing-lab` (free plan, region close to the lab, e.g. Frankfurt). From the repo root: `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push --remote`.
 3. **Vercel:** New Project → import the GitHub repo → Root Directory `app` (framework Vite is detected). Environment variables (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `CRON_SECRET` (any long random string).
 4. Open the deployed site: Home should show "Database: connected".
 

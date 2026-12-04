@@ -1,4 +1,4 @@
-// Vercel cron job (schedule in app/vercel.json): one small database request a day
+// Vercel Schedule "supabase-keepalive" (app/vercel.json): one small database request a day
 // keeps the free Supabase project from being paused after 7 idle days.
 
 export async function GET(request: Request) {

@@ -4,7 +4,9 @@ A web app for the lab's 3D printers. Its main job is troubleshooting: a log of e
 
 It runs in the cloud, so it works on phones and laptops, over eduroam, mobile data or at home, and changes show up live on every device. It uses only free plans (Vercel, Supabase, academic LLM APIs).
 
-**Status:** Phase 0 (setup) is done: the app shell runs and builds. The troubleshooting log is next. See [context/todo.md](context/todo.md) for the plan.
+**Live site:** https://itech-3d-printing-lab.vercel.app
+
+**Status:** Phase 0 (setup) is done: the app shell is live and connected to the database. The troubleshooting log is next. See [context/todo.md](context/todo.md) for the plan.
 
 ## Run it locally
 
