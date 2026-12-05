@@ -4,6 +4,7 @@ import { Home } from './pages/Home'
 import { More } from './pages/More'
 import { Placeholder } from './pages/Placeholder'
 import { Privacy } from './pages/Privacy'
+import { Users } from './pages/Users'
 
 export const router = createBrowserRouter([
   {
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
       },
       { path: '/more', element: <More /> },
       { path: '/privacy', element: <Privacy /> },
+      { path: '/users', element: <Users /> },
       {
         path: '/announcements',
         element: <Placeholder title="Announcements" phase={4} description="News from the lab." />,

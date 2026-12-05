@@ -1,6 +1,7 @@
 import { Alert, Avatar, Button, Menu, Text, UnstyledButton } from '@mantine/core'
-import { IconBrandGoogle, IconLogout } from '@tabler/icons-react'
+import { IconBrandGoogle, IconLogout, IconUsers } from '@tabler/icons-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { signInWithGoogle, signOut, useAuth, useProfile } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 
@@ -53,6 +54,11 @@ export function AccountMenu() {
           </Text>
         </Menu.Label>
         <Menu.Divider />
+        {profile.data?.role === 'manager' && (
+          <Menu.Item component={Link} to="/users" leftSection={<IconUsers size={18} stroke={1.6} />}>
+            Users
+          </Menu.Item>
+        )}
         <Menu.Item leftSection={<IconLogout size={18} stroke={1.6} />} onClick={() => void signOut()}>
           Sign out
         </Menu.Item>
