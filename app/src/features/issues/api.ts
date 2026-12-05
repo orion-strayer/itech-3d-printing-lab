@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { removeAttachments, type Attachment } from '../../lib/media'
 import { supabase } from '../../lib/supabase'
 import { printerKeys, type PrinterStatus } from '../printers/api'
 
 export type IssueStatus = 'open' | 'resolved'
 export type EntryKind = 'note' | 'tried' | 'result' | 'fix' | 'ai'
 
-export type Attachment = { bucket: string; path: string; name: string; type: string; size: number }
 
 /** `author` is null for visitors who aren't signed in (profiles are hidden from them). */
 type Author = { name: string } | null
@@ -170,8 +170,10 @@ export function useDeleteIssue(id: string) {
   const invalidate = useInvalidateLog()
   return useMutation({
     mutationFn: async () => {
+      const { data: entries } = await supabase!.from('entries').select('attachments').eq('issue_id', id)
       const { error } = await supabase!.from('issues').delete().eq('id', id)
       if (error) throw error
+      await removeAttachments((entries ?? []).flatMap((e) => e.attachments as Attachment[]))
     },
     onSuccess: invalidate,
   })
@@ -202,9 +204,10 @@ export function useUpdateEntry() {
 export function useDeleteEntry() {
   const invalidate = useInvalidateLog()
   return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase!.from('entries').delete().eq('id', id)
+    mutationFn: async (entry: Pick<Entry, 'id' | 'attachments'>) => {
+      const { error } = await supabase!.from('entries').delete().eq('id', entry.id)
       if (error) throw error
+      await removeAttachments(entry.attachments)
     },
     onSuccess: invalidate,
   })

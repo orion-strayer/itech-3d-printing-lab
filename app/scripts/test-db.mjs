@@ -115,6 +115,9 @@ await as('authenticated', U, `delete from public.entries returning id`, rows(0))
 await as('authenticated', U, `select * from public.reports`, rows(1))
 await as('authenticated', U, `update public.reports set status = 'dismissed' returning id`, rows(0))
 await as('authenticated', U, `insert into storage.objects (bucket_id, name) values ('media', 'x.jpg')`, denied)
+await as('anon', null, `select * from storage.objects`, rows(0))
+await as('authenticated', U, `select * from storage.objects`, rows(0))
+await as('authenticated', U, `delete from storage.objects returning id`, rows(0))
 
 // Manager handles reports, feedback and roles
 await as('authenticated', M, `select * from public.reports`, rows(1))
@@ -123,6 +126,9 @@ await as('authenticated', M, `select * from public.feedback`, rows(1))
 await as('authenticated', M, `select public.set_user_role('${M}', 'user')`, denied)
 await as('authenticated', M, `select public.set_user_role('${U}', 'manager')`, ok)
 await as('authenticated', M, `insert into storage.objects (bucket_id, name) values ('media', 'x.jpg')`, ok)
+await as('authenticated', M, `select * from storage.objects where bucket_id = 'media'`, rows(1))
+await as('authenticated', M, `delete from storage.objects where bucket_id = 'media' returning id`, rows(1))
+await as('authenticated', M, `delete from storage.objects where bucket_id = 'report-photos' returning id`, rows(1))
 await as('authenticated', M, `delete from public.printers where id = '${printerId}'`, denied) // has issues: restrict
 
 console.log(failures === 0 ? '\nALL PASSED' : `\n${failures} FAILED`)

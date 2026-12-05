@@ -1,8 +1,11 @@
 import { ActionIcon, Alert, Badge, Button, Card, Group, Menu, SegmentedControl, Stack, Text, Textarea } from '@mantine/core'
 import { IconDots, IconPencil, IconTrash } from '@tabler/icons-react'
 import { useState, type FormEvent } from 'react'
+import { AttachmentGallery } from '../../components/AttachmentGallery'
+import { AttachmentPicker } from '../../components/AttachmentPicker'
 import { useIsManager } from '../../lib/auth'
 import { formatDateTime, formatWhen } from '../../lib/format'
+import { MB, removeAttachments, uploadFiles } from '../../lib/media'
 import {
   entryKindMeta,
   manualKinds,
@@ -21,23 +24,44 @@ export function EntryComposer({ issueId }: { issueId: string }) {
   const add = useAddEntry(issueId)
   const [kind, setKind] = useState<EntryKind>('note')
   const [body, setBody] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const [uploading, setUploading] = useState<string | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  const busy = add.isPending || uploading !== null
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault()
+    setUploadError(null)
+    let attachments: Awaited<ReturnType<typeof uploadFiles>> = []
+    if (files.length) {
+      setUploading(`Uploading 1 of ${files.length}…`)
+      try {
+        attachments = await uploadFiles('media', issueId, files, (done) =>
+          setUploading(done < files.length ? `Uploading ${done + 1} of ${files.length}…` : 'Saving…'),
+        )
+      } catch (error) {
+        setUploadError((error as Error).message)
+        setUploading(null)
+        return
+      }
+    }
     add.mutate(
-      { kind, body: body.trim() },
+      { kind, body: body.trim(), attachments },
       {
         onSuccess: () => {
           setBody('')
           setKind('note')
+          setFiles([])
         },
+        onError: () => void removeAttachments(attachments),
+        onSettled: () => setUploading(null),
       },
     )
   }
 
   return (
     <Card withBorder padding="md">
-      <form onSubmit={submit}>
+      <form onSubmit={(e) => void submit(e)}>
         <Stack gap="sm">
           <SegmentedControl fullWidth data={kindOptions} value={kind} onChange={(k) => setKind(k as EntryKind)} />
           <Textarea
@@ -48,10 +72,16 @@ export function EntryComposer({ issueId }: { issueId: string }) {
             value={body}
             onChange={(e) => setBody(e.currentTarget.value)}
           />
-          {add.error && <Alert color="red">Couldn't save: {add.error.message}</Alert>}
-          <Button type="submit" h={44} loading={add.isPending} disabled={!body.trim()}>
+          <AttachmentPicker files={files} onChange={setFiles} maxFiles={6} maxBytes={50 * MB} videos disabled={busy} />
+          {(uploadError || add.error) && <Alert color="red">Couldn't save: {uploadError ?? add.error?.message}</Alert>}
+          <Button type="submit" h={44} loading={busy} disabled={!body.trim() && files.length === 0}>
             Add {entryKindMeta[kind].label.toLowerCase()}
           </Button>
+          {uploading && (
+            <Text size="sm" c="dimmed" ta="center">
+              {uploading}
+            </Text>
+          )}
         </Stack>
       </form>
     </Card>
@@ -111,7 +141,7 @@ function EntryCard({ entry }: { entry: Entry }) {
                 color="red"
                 leftSection={<IconTrash size={18} stroke={1.6} />}
                 onClick={() => {
-                  if (window.confirm('Delete this entry? This can’t be undone.')) remove.mutate(entry.id)
+                  if (window.confirm('Delete this entry and its photos? This can’t be undone.')) remove.mutate(entry)
                 }}
               >
                 Delete
@@ -143,7 +173,7 @@ function EntryCard({ entry }: { entry: Entry }) {
             <Button
               h={44}
               loading={update.isPending}
-              disabled={!draft.trim()}
+              disabled={!draft.trim() && entry.attachments.length === 0}
               onClick={() =>
                 update.mutate({ id: entry.id, kind, body: draft.trim() }, { onSuccess: () => setEditing(false) })
               }
@@ -153,8 +183,9 @@ function EntryCard({ entry }: { entry: Entry }) {
           </Group>
         </Stack>
       ) : (
-        <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{entry.body}</Text>
+        entry.body && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{entry.body}</Text>
       )}
+      <AttachmentGallery attachments={entry.attachments} />
       {remove.error && <Alert color="red" mt="sm">Couldn't delete: {remove.error.message}</Alert>}
     </Card>
   )

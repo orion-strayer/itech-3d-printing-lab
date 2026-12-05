@@ -12,8 +12,9 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
   - [x] Supabase → Authentication → URL Configuration: Site URL `https://itech-3d-printing-lab.vercel.app`; Redirect URLs `http://localhost:5173/**` and `https://itech-3d-printing-lab-*-orion-27ce.vercel.app/**`.
   - [x] Owner's Google account added under Google Auth Platform → Audience → Test users (app stays in Testing mode for now).
   - [x] After the owner's first sign-in, make them manager in the Supabase SQL editor: `update public.profiles set role = 'manager' where email = '<owner's Google email>';`
-- **Next:** owner signs in once at `http://localhost:5173` (proves secret, redirect URLs and test user), then gets made manager. Then build: photo/video uploads on entries, reports and the feedback button, live sync/search/installable app, the weekly backup workflow, the legacy import, and the QR sheet. Test everything with a printer named "TEST printer" and delete it afterwards.
+- **Next:** owner signs in once at `http://localhost:5173` (proves secret, redirect URLs and test user), then gets made manager. Then build: reports and the feedback button, live sync/search/installable app, the weekly backup workflow, the legacy import, and the QR sheet. Test everything with a printer named "TEST printer" and delete it afterwards.
 - **Notes for the next session:**
+  - **Migration `20261205130000_storage_managers_read_objects.sql` is NOT applied yet** (waiting for the owner's OK). Until it is, deleting an entry or issue leaves its files in storage. After applying, delete the two leftover test files in `media/07fe0c56-f2cc-48ab-9bd4-2121e4d1284c/` (`f2072064-test-photo.jpg`, `ca4a8b7d-test-video.webm`).
   - Agents running `npx supabase db push --remote` must add `--yes`, and only after the owner approves the migration; run `npm run test:db` first.
   - The report form must label the name field "Your name (optional, shown to everyone)": reports are public.
   - Embedding `profiles(name)` in entry queries works for visitors who aren't signed in (the name comes back null), so one query serves both.
@@ -31,7 +32,7 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 1. [x] Commit sign-in. Users page for managers: list people, promote/demote via `set_user_role` (`list_users()` for emails). Menu link "Users" for managers.
 2. [x] Printers list (status word + colour) and printer page; managers add/edit/archive. Create "TEST printer".
 3. [x] Issues: open an issue, timeline of Note/Tried/Result/Fix entries, resolve with a one-line summary, reopen. Quick-log path from the printer page, timed on a phone (target under 15 s).
-4. [ ] Photos and videos on entries: shrink images in the browser, reject videos over 50 MB, `media/<issue_id>/<file>`.
+4. [x] Photos and videos on entries: shrink images in the browser, reject videos over 50 MB, `media/<issue_id>/<file>`.
 5. [ ] Reports: "Report a problem" form on the printer page (name field "Your name (optional, shown to everyone)", up to 3 photos); manager inbox to accept into an issue or dismiss. Feedback button on every page + manager inbox.
 6. [ ] Search page (`search_issues`), Realtime invalidation, refetch on focus.
 7. [ ] Installable app (vite-plugin-pwa, manifest, icons).
@@ -43,8 +44,8 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 - [x] Auth: Google sign-in; `profiles` with role `manager` | `user`; managers promote others in the app.
 - [x] Row-level security for every table (see data_model.md).
 - [x] Printers list and page: status (OK / Degraded / Down / Maintenance), model, location, notes.
-- [ ] Issues: open → resolved with a one-line summary; timeline of entries (Note / Tried / Result / Fix) with photos and videos. *(Done except photos and videos.)*
-- [ ] Shrink photos in the browser before upload; cap videos at 50 MB.
+- [x] Issues: open → resolved with a one-line summary; timeline of entries (Note / Tried / Result / Fix) with photos and videos.
+- [x] Shrink photos in the browser before upload; cap videos at 50 MB.
 - [ ] Quick-log flow on phones: printer → entry type → text → photo, in under 15 seconds.
 - [ ] Search across issues and entries.
 - [ ] Live sync with Supabase Realtime; refetch on window focus as a fallback.

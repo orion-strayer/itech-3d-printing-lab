@@ -20,7 +20,7 @@ Roles: **public** (not signed in), **user** (lab user), **manager**.
 - Author names: anon can query profile columns but no rows match, so names show only when signed in.
 - `search_issues(q)`: substring search over issue title, description, resolution and entry bodies; respects RLS.
 - Realtime publication: printers, issues, entries, reports, feedback.
-- Storage: `media` (public read, managers write, 50 MB, images and videos), path `<issue_id>/<file>`. `report-photos` (public read, anyone uploads, managers delete, 10 MB, images only).
+- Storage: `media` (public read, managers write, 50 MB, images and videos), path `<issue_id>/<file>`. `report-photos` (public read, anyone uploads, managers delete, 10 MB, images only). Managers can also select both buckets' objects (Storage needs that to delete); files themselves are public by URL.
 - `legacy_id` lets `scripts/import-legacy.ts` re-run safely: the legacy `data/db.json` maps printers → `printers`, issues → `issues`, entries → `entries` (same kinds; `text` → `body`).
 - Tested by `app/scripts/test-db.mjs` (`npm run test:db`).
 
