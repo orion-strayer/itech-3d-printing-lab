@@ -14,7 +14,6 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
   - [x] After the owner's first sign-in, make them manager in the Supabase SQL editor: `update public.profiles set role = 'manager' where email = '<owner's Google email>';`
 - **Next:** owner signs in once at `http://localhost:5173` (proves secret, redirect URLs and test user), then gets made manager. Then build: reports and the feedback button, live sync/search/installable app, the weekly backup workflow, the legacy import, and the QR sheet. Test everything with a printer named "TEST printer" and delete it afterwards.
 - **Notes for the next session:**
-  - **Migration `20261205130000_storage_managers_read_objects.sql` is NOT applied yet** (waiting for the owner's OK). Until it is, deleting an entry or issue leaves its files in storage. After applying, delete the two leftover test files in `media/07fe0c56-f2cc-48ab-9bd4-2121e4d1284c/` (`f2072064-test-photo.jpg`, `ca4a8b7d-test-video.webm`).
   - Agents running `npx supabase db push --remote` must add `--yes`, and only after the owner approves the migration; run `npm run test:db` first.
   - The report form must label the name field "Your name (optional, shown to everyone)": reports are public.
   - Embedding `profiles(name)` in entry queries works for visitors who aren't signed in (the name comes back null), so one query serves both.
