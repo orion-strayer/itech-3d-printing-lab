@@ -25,6 +25,7 @@ export function EntryComposer({ issueId }: { issueId: string }) {
   const [kind, setKind] = useState<EntryKind>('note')
   const [body, setBody] = useState('')
   const [files, setFiles] = useState<File[]>([])
+  const [preparing, setPreparing] = useState(false)
   const [uploading, setUploading] = useState<string | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const busy = add.isPending || uploading !== null
@@ -72,9 +73,9 @@ export function EntryComposer({ issueId }: { issueId: string }) {
             value={body}
             onChange={(e) => setBody(e.currentTarget.value)}
           />
-          <AttachmentPicker files={files} onChange={setFiles} maxFiles={6} maxBytes={50 * MB} videos disabled={busy} />
+          <AttachmentPicker files={files} onChange={setFiles} maxFiles={6} maxBytes={50 * MB} videos disabled={busy} onPreparingChange={setPreparing} />
           {(uploadError || add.error) && <Alert color="red">Couldn't save: {uploadError ?? add.error?.message}</Alert>}
-          <Button type="submit" h={44} loading={busy} disabled={!body.trim() && files.length === 0}>
+          <Button type="submit" h={44} loading={busy} disabled={preparing || (!body.trim() && files.length === 0)}>
             Add {entryKindMeta[kind].label.toLowerCase()}
           </Button>
           {uploading && (

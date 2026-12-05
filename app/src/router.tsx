@@ -4,6 +4,7 @@ import { IssuePage } from './features/issues/IssuePage'
 import { PrinterList } from './features/printers/PrinterList'
 import { PrinterPage } from './features/printers/PrinterPage'
 import { Home } from './pages/Home'
+import { Inbox } from './pages/Inbox'
 import { More } from './pages/More'
 import { Placeholder } from './pages/Placeholder'
 import { Privacy } from './pages/Privacy'
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
       { path: '/more', element: <More /> },
       { path: '/privacy', element: <Privacy /> },
       { path: '/users', element: <Users /> },
+      { path: '/inbox', element: <Inbox /> },
       {
         path: '/announcements',
         element: <Placeholder title="Announcements" phase={4} description="News from the lab." />,

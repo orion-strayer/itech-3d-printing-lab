@@ -1,14 +1,17 @@
-import { Alert, Avatar, Button, Menu, Text, UnstyledButton } from '@mantine/core'
-import { IconBrandGoogle, IconLogout, IconUsers } from '@tabler/icons-react'
+import { Alert, Avatar, Badge, Button, Indicator, Menu, Text, UnstyledButton } from '@mantine/core'
+import { IconBrandGoogle, IconInbox, IconLogout, IconUsers } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { signInWithGoogle, signOut, useAuth, useProfile } from '../lib/auth'
 import { supabase } from '../lib/supabase'
+import { useInboxCount } from '../features/reports/api'
 
 /** Header corner: "Sign in" when signed out, an avatar menu when signed in. */
 export function AccountMenu() {
   const { loading, session } = useAuth()
   const profile = useProfile()
+  const inbox = useInboxCount()
+  const waiting = (inbox.data?.reports ?? 0) + (inbox.data?.feedback ?? 0)
   const [redirecting, setRedirecting] = useState(false)
 
   if (!supabase || loading) return null
@@ -38,7 +41,9 @@ export function AccountMenu() {
     <Menu position="bottom-end" width={240} shadow="md">
       <Menu.Target>
         <UnstyledButton aria-label="Account menu" w={44} h={44} display="flex" style={{ alignItems: 'center', justifyContent: 'center' }}>
-          <Avatar name={name} color="initials" size={36} />
+          <Indicator disabled={!waiting} color="orange" size={12} offset={4} withBorder>
+            <Avatar name={name} color="initials" size={36} />
+          </Indicator>
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
@@ -55,9 +60,19 @@ export function AccountMenu() {
         </Menu.Label>
         <Menu.Divider />
         {profile.data?.role === 'manager' && (
-          <Menu.Item component={Link} to="/users" leftSection={<IconUsers size={18} stroke={1.6} />}>
-            Users
-          </Menu.Item>
+          <>
+            <Menu.Item
+              component={Link}
+              to="/inbox"
+              leftSection={<IconInbox size={18} stroke={1.6} />}
+              rightSection={waiting > 0 && <Badge size="sm" color="orange">{waiting}</Badge>}
+            >
+              Inbox
+            </Menu.Item>
+            <Menu.Item component={Link} to="/users" leftSection={<IconUsers size={18} stroke={1.6} />}>
+              Users
+            </Menu.Item>
+          </>
         )}
         <Menu.Item leftSection={<IconLogout size={18} stroke={1.6} />} onClick={() => void signOut()}>
           Sign out

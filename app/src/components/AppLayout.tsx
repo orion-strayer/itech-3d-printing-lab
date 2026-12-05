@@ -1,6 +1,7 @@
-import { Anchor, AppShell, Group, NavLink, Text, UnstyledButton, Image, Divider } from '@mantine/core'
+import { Anchor, AppShell, Box, Group, NavLink, Text, UnstyledButton, Image, Divider } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router'
+import { FeedbackButton } from '../features/feedback/FeedbackButton'
 import { AccountMenu, AuthErrorAlert } from './AccountMenu'
 import { moreNav, primaryNav, secondaryNav, type NavItem } from '../nav'
 import classes from './AppLayout.module.css'
@@ -65,6 +66,9 @@ export function AppLayout() {
       <AppShell.Main>
         <AuthErrorAlert />
         <Outlet />
+        {/* Room to scroll the last item out from under the feedback button. */}
+        <Box h={64} />
+        <FeedbackButton />
       </AppShell.Main>
 
       <AppShell.Footer className={classes.tabBar}>

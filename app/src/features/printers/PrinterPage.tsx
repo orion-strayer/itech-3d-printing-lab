@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useIsManager } from '../../lib/auth'
 import { PrinterIssues } from '../issues/PrinterIssues'
+import { PrinterReports } from '../reports/PrinterReports'
 import { PrinterFormModal } from './PrinterFormModal'
 import { StatusBadge } from './StatusBadge'
 import { statusMeta, statusOrder, useDeletePrinter, usePrinter, useUpdatePrinter, type Printer } from './api'
@@ -100,6 +101,8 @@ function PrinterDetails({ printer }: { printer: Printer }) {
           <Text style={{ whiteSpace: 'pre-wrap' }}>{printer.notes}</Text>
         </Stack>
       )}
+
+      {!printer.archived && <PrinterReports printer={printer} />}
 
       <Divider />
       <PrinterIssues printer={printer} />

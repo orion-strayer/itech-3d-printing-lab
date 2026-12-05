@@ -9,16 +9,19 @@ type Props = PickRules & {
   maxFiles: number
   label?: string
   disabled?: boolean
+  /** True while picked photos are still being shrunk: keep the form from saving without them. */
+  onPreparingChange?: (preparing: boolean) => void
 }
 
 /** Pick photos (shrunk in the browser) and, if allowed, videos; shows removable previews. */
-export function AttachmentPicker({ files, onChange, maxFiles, label = 'Add photo or video', disabled, ...rules }: Props) {
+export function AttachmentPicker({ files, onChange, maxFiles, label = 'Add photo or video', disabled, onPreparingChange, ...rules }: Props) {
   const [preparing, setPreparing] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
 
   const pick = async (picked: File[]) => {
     if (!picked.length) return
     setPreparing(true)
+    onPreparingChange?.(true)
     const problems: string[] = []
     const room = maxFiles - files.length
     if (picked.length > room) problems.push(`Up to ${maxFiles} files per entry.`)
@@ -32,6 +35,7 @@ export function AttachmentPicker({ files, onChange, maxFiles, label = 'Add photo
     setErrors(problems)
     onChange([...files, ...ready])
     setPreparing(false)
+    onPreparingChange?.(false)
   }
 
   const accept = rules.videos ? 'image/*,video/*' : 'image/*'
