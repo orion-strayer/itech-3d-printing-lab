@@ -17,6 +17,8 @@ Items are defined once in `app/src/nav.ts`.
 | `/book` | Booking calendar | 3 |
 | `/learn` | Tutorials by section | 5 |
 | `/more` | List of secondary pages (phones) | 0 |
+| `/inbox` | Managers: new problem reports (accept into an issue / dismiss) and feedback (account menu → Inbox, count on the avatar and on Home) | 1 |
+| `/users` | Managers: everyone who signed in, promote / demote (account menu → Users) | 1 |
 | `/announcements` | Announcements | 4 |
 | `/faq` | FAQ and lab rules | 4 |
 | `/wishlist` | Order wishlist | 6 |

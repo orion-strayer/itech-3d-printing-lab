@@ -9,6 +9,7 @@ Run from `app/` unless noted.
 | Dev server (http://localhost:5173) | `npm run dev` |
 | Lint | `npm run lint` |
 | Typecheck + build | `npm run build` |
+| Test migrations and access rules in an in-memory Postgres (run before every `db push`) | `npm run test:db` |
 | New migration (repo root) | `npx supabase migration new <name>` |
 | Point the CLI at a project (repo root) | `npx supabase link --project-ref <ref>` |
 | Apply migrations to the linked project (repo root; without `--remote` the CLI targets a local Docker database we don't use) | `npx supabase db push --remote` |
@@ -19,6 +20,7 @@ There is **one** Supabase project, shared by local development, Vercel previews 
 ### Working safely with one database
 - Test with a clearly named test printer (e.g. "TEST printer") and delete test data when done. Never edit or delete real printers, issues or entries to test something.
 - Show the owner each new migration before running `db push --remote`; prefer additive changes (new tables/columns) over renames and drops.
+- Add checks for new tables and policies to `app/scripts/test-db.mjs`, and make `npm run test:db` pass before pushing.
 - Make sure the weekly backup has run recently before any migration that changes or removes existing data.
 - Anything done on a Vercel preview link writes to the real database.
 
