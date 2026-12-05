@@ -3,6 +3,7 @@
 Newest first. One line per item, with the date.
 
 ## Phase 1: Troubleshooting log (in progress)
+- 2026-12-05: Issues (`app/src/features/issues/`): printer page lists open issues and resolved history; managers open an issue (optionally changing the printer's status), add Note / Tried / Result / Fix entries, edit or delete entries, resolve with a one-line summary (pre-filled from the latest Fix), reopen, edit and delete issues. Issue page at `/issues/:id`. Visitors read everything without author names (checked with the publishable key).
 - 2026-12-05: Printers (`app/src/features/printers/`): list at `/printers` and a status grid on Home (status word + icon + colour, open-issue count), printer page at `/printers/:id`. Managers add, edit, change status from a menu, archive/unarchive ("Show archived printers") and delete printers with no issues. "TEST printer" exists in the live database for testing.
 - 2026-12-05: `/users` page for managers (account menu → Users): everyone who signed in with email, join date and role; promote / demote with a confirm step; managers can't demote themselves. Phase 1 auth item done.
 - 2026-12-05: Google sign-in in the app: "Sign in" button in the header (returns to the same page), avatar menu with name, email, role and Sign out, sign-in errors shown as a dismissible alert. `useAuth()`, `useProfile()` and `useIsManager()` in `app/src/lib/auth.ts`; `AuthProvider` refetches all queries on sign-in/out. Checked that the button reaches Google's account chooser; a full sign-in still needs the owner.

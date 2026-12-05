@@ -21,3 +21,4 @@ One line each: date, decision, why.
 - 2026-12-05: Migrations are tested in an in-memory Postgres (PGlite) with Supabase stubs before every push (`npm run test:db`), because the only database holds real data.
 - 2026-12-05: Google sign-in stays in Testing mode for now (owner's choice): only listed test users can sign in, which is enough while only managers sign in. Publishing needs the /privacy page live with a contact email.
 - 2026-12-05: Sign-in uses the PKCE flow and returns to the page it started from; the header shows initials, not the Google photo, so no image request goes to Google.
+- 2026-12-05: Issue timeline shows newest entries first with the add form above them, so the phone quick-log needs no scrolling. A resolved issue's one-line summary is shown on the printer page's History so the next person finds the fix fast.

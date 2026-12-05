@@ -3,6 +3,7 @@ import { IconArchive, IconChevronLeft, IconPencil, IconTrash } from '@tabler/ico
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useIsManager } from '../../lib/auth'
+import { PrinterIssues } from '../issues/PrinterIssues'
 import { PrinterFormModal } from './PrinterFormModal'
 import { StatusBadge } from './StatusBadge'
 import { statusMeta, statusOrder, useDeletePrinter, usePrinter, useUpdatePrinter, type Printer } from './api'
@@ -101,8 +102,7 @@ function PrinterDetails({ printer }: { printer: Printer }) {
       )}
 
       <Divider />
-      <Title order={3}>Issues</Title>
-      <Text c="dimmed">The issue log for this printer arrives in the next update.</Text>
+      <PrinterIssues printer={printer} />
 
       {editing && (
         <PrinterFormModal

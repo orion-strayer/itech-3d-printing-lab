@@ -6,6 +6,8 @@ import { moreNav, primaryNav, secondaryNav, type NavItem } from '../nav'
 import classes from './AppLayout.module.css'
 
 function isActive(pathname: string, to: string) {
+  // Issues belong to a printer, so keep the Printers tab lit on issue pages.
+  if (to === '/printers' && pathname.startsWith('/issues/')) return true
   return to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`)
 }
 
