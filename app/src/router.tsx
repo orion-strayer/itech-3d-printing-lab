@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from './components/AppLayout'
+import { PrinterList } from './features/printers/PrinterList'
+import { PrinterPage } from './features/printers/PrinterPage'
 import { Home } from './pages/Home'
 import { More } from './pages/More'
 import { Placeholder } from './pages/Placeholder'
@@ -11,16 +13,8 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { path: '/', element: <Home /> },
-      {
-        path: '/printers',
-        element: (
-          <Placeholder
-            title="Printers"
-            phase={1}
-            description="Each printer's status, open issues and full troubleshooting history."
-          />
-        ),
-      },
+      { path: '/printers', element: <PrinterList /> },
+      { path: '/printers/:id', element: <PrinterPage /> },
       {
         path: '/book',
         element: (

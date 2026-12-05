@@ -12,7 +12,7 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
   - [x] Supabase → Authentication → URL Configuration: Site URL `https://itech-3d-printing-lab.vercel.app`; Redirect URLs `http://localhost:5173/**` and `https://itech-3d-printing-lab-*-orion-27ce.vercel.app/**`.
   - [x] Owner's Google account added under Google Auth Platform → Audience → Test users (app stays in Testing mode for now).
   - [x] After the owner's first sign-in, make them manager in the Supabase SQL editor: `update public.profiles set role = 'manager' where email = '<owner's Google email>';`
-- **Next:** owner signs in once at `http://localhost:5173` (proves secret, redirect URLs and test user), then gets made manager. Then build: printers list and page, issue timeline with uploads, reports and the feedback button, live sync/search/installable app, the weekly backup workflow, the legacy import, and the QR sheet. Test everything with a printer named "TEST printer" and delete it afterwards.
+- **Next:** owner signs in once at `http://localhost:5173` (proves secret, redirect URLs and test user), then gets made manager. Then build: issue timeline with uploads, reports and the feedback button, live sync/search/installable app, the weekly backup workflow, the legacy import, and the QR sheet. Test everything with a printer named "TEST printer" and delete it afterwards.
 - **Notes for the next session:**
   - Agents running `npx supabase db push --remote` must add `--yes`, and only after the owner approves the migration; run `npm run test:db` first.
   - The report form must label the name field "Your name (optional, shown to everyone)": reports are public.
@@ -29,7 +29,7 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 
 **Blocks, in order.** Each block: build, lint, build, check in the pane at 375 px and laptop width, commit, push, then post the preview link and a 2-minute phone test list. The owner answers when convenient; Claude goes on with the next block meanwhile unless the answer is needed first.
 1. [x] Commit sign-in. Users page for managers: list people, promote/demote via `set_user_role` (`list_users()` for emails). Menu link "Users" for managers.
-2. [ ] Printers list (status word + colour) and printer page; managers add/edit/archive. Create "TEST printer".
+2. [x] Printers list (status word + colour) and printer page; managers add/edit/archive. Create "TEST printer".
 3. [ ] Issues: open an issue, timeline of Note/Tried/Result/Fix entries, resolve with a one-line summary, reopen. Quick-log path from the printer page, timed on a phone (target under 15 s).
 4. [ ] Photos and videos on entries: shrink images in the browser, reject videos over 50 MB, `media/<issue_id>/<file>`.
 5. [ ] Reports: "Report a problem" form on the printer page (name field "Your name (optional, shown to everyone)", up to 3 photos); manager inbox to accept into an issue or dismiss. Feedback button on every page + manager inbox.
@@ -42,7 +42,7 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 ## Phase 1: Troubleshooting log (replaces the legacy app)
 - [x] Auth: Google sign-in; `profiles` with role `manager` | `user`; managers promote others in the app.
 - [x] Row-level security for every table (see data_model.md).
-- [ ] Printers list and page: status (OK / Degraded / Down / Maintenance), model, location, notes.
+- [x] Printers list and page: status (OK / Degraded / Down / Maintenance), model, location, notes.
 - [ ] Issues: open → resolved with a one-line summary; timeline of entries (Note / Tried / Result / Fix) with photos and videos.
 - [ ] Shrink photos in the browser before upload; cap videos at 50 MB.
 - [ ] Quick-log flow on phones: printer → entry type → text → photo, in under 15 seconds.

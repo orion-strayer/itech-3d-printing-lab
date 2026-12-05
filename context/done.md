@@ -3,6 +3,7 @@
 Newest first. One line per item, with the date.
 
 ## Phase 1: Troubleshooting log (in progress)
+- 2026-12-05: Printers (`app/src/features/printers/`): list at `/printers` and a status grid on Home (status word + icon + colour, open-issue count), printer page at `/printers/:id`. Managers add, edit, change status from a menu, archive/unarchive ("Show archived printers") and delete printers with no issues. "TEST printer" exists in the live database for testing.
 - 2026-12-05: `/users` page for managers (account menu → Users): everyone who signed in with email, join date and role; promote / demote with a confirm step; managers can't demote themselves. Phase 1 auth item done.
 - 2026-12-05: Google sign-in in the app: "Sign in" button in the header (returns to the same page), avatar menu with name, email, role and Sign out, sign-in errors shown as a dismissible alert. `useAuth()`, `useProfile()` and `useIsManager()` in `app/src/lib/auth.ts`; `AuthProvider` refetches all queries on sign-in/out. Checked that the button reaches Google's account chooser; a full sign-in still needs the owner.
 - 2026-12-05: Applied migration `20261205000000_troubleshooting_log.sql` to the live database: profiles (auto-created on sign-in), printers, issues, entries, reports, feedback, `search_issues()`, role functions, Realtime, and the `media` and `report-photos` storage buckets, all with row-level security. Checked against the live database with the publishable key.

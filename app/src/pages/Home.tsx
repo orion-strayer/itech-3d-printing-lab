@@ -1,5 +1,7 @@
 import { Badge, Group, Stack, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
+import { PrinterGrid } from '../features/printers/PrinterGrid'
+import { usePrinters } from '../features/printers/api'
 import { supabase } from '../lib/supabase'
 
 function DatabaseStatus() {
@@ -20,13 +22,21 @@ function DatabaseStatus() {
 }
 
 export function Home() {
+  const printers = usePrinters()
   return (
-    <Stack gap="md" maw={640}>
+    <Stack gap="md">
       <Title order={2}>Welcome to the lab</Title>
-      <Text c="dimmed">
-        Announcements, printer status and your bookings will appear here.
+      <Text c="dimmed" maw={640}>
+        Printer status at a glance. Announcements and your bookings will appear here later.
       </Text>
-      <Group>
+      <Title order={3}>Printers</Title>
+      <PrinterGrid
+        printers={printers.data}
+        isPending={printers.isPending}
+        error={printers.error}
+        empty="No printers yet."
+      />
+      <Group mt="md">
         <DatabaseStatus />
       </Group>
     </Stack>
