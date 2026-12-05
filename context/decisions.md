@@ -20,3 +20,4 @@ One line each: date, decision, why.
 - 2026-12-05: Anyone can report a problem without signing in (owner's choice). Reports go to their own `reports` table, which managers turn into issues, so the log itself stays manager-written. Reports and their photos are visible to everyone (owner's choice), so people can see a problem was already reported. Report photos: images only, 10 MB.
 - 2026-12-05: Migrations are tested in an in-memory Postgres (PGlite) with Supabase stubs before every push (`npm run test:db`), because the only database holds real data.
 - 2026-12-05: Google sign-in stays in Testing mode for now (owner's choice): only listed test users can sign in, which is enough while only managers sign in. Publishing needs the /privacy page live with a contact email.
+- 2026-12-05: Sign-in uses the PKCE flow and returns to the page it started from; the header shows initials, not the Google photo, so no image request goes to Google.

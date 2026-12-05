@@ -3,6 +3,7 @@
 Newest first. One line per item, with the date.
 
 ## Phase 1: Troubleshooting log (in progress)
+- 2026-12-05: Google sign-in in the app: "Sign in" button in the header (returns to the same page), avatar menu with name, email, role and Sign out, sign-in errors shown as a dismissible alert. `useAuth()`, `useProfile()` and `useIsManager()` in `app/src/lib/auth.ts`; `AuthProvider` refetches all queries on sign-in/out. Checked that the button reaches Google's account chooser; a full sign-in still needs the owner.
 - 2026-12-05: Applied migration `20261205000000_troubleshooting_log.sql` to the live database: profiles (auto-created on sign-in), printers, issues, entries, reports, feedback, `search_issues()`, role functions, Realtime, and the `media` and `report-photos` storage buckets, all with row-level security. Checked against the live database with the publishable key.
 - 2026-12-05: Added `npm run test:db`: runs all migrations in an in-memory Postgres (PGlite) and checks 44 access rules for visitors, lab users and managers. Runs in CI.
 - 2026-12-05: Added the `/privacy` page (linked from the sidebar and the More page), needed before publishing Google sign-in.
