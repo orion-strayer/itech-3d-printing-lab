@@ -8,6 +8,7 @@ import { Inbox } from './pages/Inbox'
 import { More } from './pages/More'
 import { Placeholder } from './pages/Placeholder'
 import { Privacy } from './pages/Privacy'
+import { Search } from './pages/Search'
 import { Users } from './pages/Users'
 
 export const router = createBrowserRouter([
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
       { path: '/printers', element: <PrinterList /> },
       { path: '/printers/:id', element: <PrinterPage /> },
       { path: '/issues/:id', element: <IssuePage /> },
+      { path: '/search', element: <Search /> },
       {
         path: '/book',
         element: (

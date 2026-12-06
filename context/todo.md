@@ -33,7 +33,7 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 3. [x] Issues: open an issue, timeline of Note/Tried/Result/Fix entries, resolve with a one-line summary, reopen. Quick-log path from the printer page, timed on a phone (target under 15 s).
 4. [x] Photos and videos on entries: shrink images in the browser, reject videos over 50 MB, `media/<issue_id>/<file>`.
 5. [x] Reports: "Report a problem" form on the printer page (name field "Your name (optional, shown to everyone)", up to 3 photos); manager inbox to accept into an issue or dismiss. Feedback button on every page + manager inbox. (The manager side of the inbox isn't clicked through in the pane yet: Claude signed the pane out by mistake. Accept from the printer page and dismiss were tested before that.)
-6. [ ] Search page (`search_issues`), Realtime invalidation, refetch on focus.
+6. [x] Search page (`search_issues`), Realtime invalidation, refetch on focus.
 7. [ ] Installable app (vite-plugin-pwa, manifest, icons).
 - Stretch, or the next day: weekly backup workflow (needs the owner to add a GitHub secret), then the legacy import, then the QR sheet.
 
@@ -46,8 +46,8 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 - [x] Issues: open → resolved with a one-line summary; timeline of entries (Note / Tried / Result / Fix) with photos and videos.
 - [x] Shrink photos in the browser before upload; cap videos at 50 MB.
 - [ ] Quick-log flow on phones: printer → entry type → text → photo, in under 15 seconds.
-- [ ] Search across issues and entries.
-- [ ] Live sync with Supabase Realtime; refetch on window focus as a fallback.
+- [x] Search across issues and entries.
+- [x] Live sync with Supabase Realtime; refetch on window focus as a fallback.
 - [x] Lab users can report a problem; managers sort reports into issues.
 - [x] Feedback button on every page → `feedback` table; manager inbox page.
 - [ ] Installable on phones (vite-plugin-pwa, manifest, icons).

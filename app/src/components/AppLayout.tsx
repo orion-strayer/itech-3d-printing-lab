@@ -1,5 +1,6 @@
-import { Anchor, AppShell, Box, Group, NavLink, Text, UnstyledButton, Image, Divider } from '@mantine/core'
+import { ActionIcon, Anchor, AppShell, Box, Group, NavLink, Text, UnstyledButton, Image, Divider } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
+import { IconSearch } from '@tabler/icons-react'
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router'
 import { FeedbackButton } from '../features/feedback/FeedbackButton'
 import { AccountMenu, AuthErrorAlert } from './AccountMenu'
@@ -40,13 +41,25 @@ export function AppLayout() {
     >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-          <Group gap="sm" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
             <Image src="/icons/icon.svg" alt="" w={28} h={28} />
             <Text fw={500} truncate>
               ITECH 3D Printing Lab
             </Text>
           </Group>
-          <AccountMenu />
+          <Group gap="xs" wrap="nowrap">
+            <ActionIcon
+              component={RouterNavLink}
+              to="/search"
+              variant={pathname === '/search' ? 'light' : 'subtle'}
+              color={pathname === '/search' ? undefined : 'gray'}
+              size={44}
+              aria-label="Search the log"
+            >
+              <IconSearch size={22} stroke={1.6} />
+            </ActionIcon>
+            <AccountMenu />
+          </Group>
         </Group>
       </AppShell.Header>
 
