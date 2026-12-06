@@ -1,12 +1,14 @@
-import { NavLink, Stack, Title } from '@mantine/core'
+import { Anchor, NavLink, Stack, Title } from '@mantine/core'
 import { IconChevronRight } from '@tabler/icons-react'
 import { Link } from 'react-router'
+import { InstallCard } from '../components/InstallCard'
 import { secondaryNav } from '../nav'
 
 export function More() {
   return (
     <Stack gap="xs" maw={640}>
       <Title order={2}>More</Title>
+      <InstallCard />
       {secondaryNav.map((item) => {
         const Icon = item.icon
         return (
@@ -20,6 +22,9 @@ export function More() {
           />
         )
       })}
+      <Anchor component={Link} to="/privacy" size="sm" c="dimmed" mt="md" px="sm">
+        Privacy
+      </Anchor>
     </Stack>
   )
 }

@@ -1,5 +1,11 @@
-import { Badge, Group, Stack, Text, Title } from '@mantine/core'
+import { Alert, Anchor, Badge, Group, Stack, Text, Title } from '@mantine/core'
+import { IconInbox } from '@tabler/icons-react'
+import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { InstallCard } from '../components/InstallCard'
+import { PrinterGrid } from '../features/printers/PrinterGrid'
+import { usePrinters } from '../features/printers/api'
+import { useInboxCount } from '../features/reports/api'
 import { supabase } from '../lib/supabase'
 
 function DatabaseStatus() {
@@ -19,14 +25,45 @@ function DatabaseStatus() {
   return <Badge color="green">Database: connected</Badge>
 }
 
-export function Home() {
+/** Managers: what waits in the inbox, if anything. */
+function InboxNote() {
+  const count = useInboxCount()
+  if (!count.data) return null
+  const { reports, feedback } = count.data
+  if (!reports && !feedback) return null
+  const parts = [
+    reports && `${reports} new ${reports === 1 ? 'report' : 'reports'}`,
+    feedback && `${feedback} new feedback`,
+  ].filter(Boolean)
   return (
-    <Stack gap="md" maw={640}>
+    <Alert color="orange" icon={<IconInbox size={18} />} maw={640}>
+      <Anchor component={Link} to="/inbox" fw={500} py={6} display="inline-block">
+        {parts.join(' and ')} in the inbox
+      </Anchor>
+    </Alert>
+  )
+}
+
+export function Home() {
+  const printers = usePrinters()
+  return (
+    <Stack gap="md">
       <Title order={2}>Welcome to the lab</Title>
-      <Text c="dimmed">
-        Announcements, printer status and your bookings will appear here.
+      <Text c="dimmed" maw={640}>
+        Printer status at a glance. Announcements and your bookings will appear here later.
       </Text>
-      <Group>
+      <InboxNote />
+      <Stack maw={640}>
+        <InstallCard dismissible />
+      </Stack>
+      <Title order={3}>Printers</Title>
+      <PrinterGrid
+        printers={printers.data}
+        isPending={printers.isPending}
+        error={printers.error}
+        empty="No printers yet."
+      />
+      <Group mt="md">
         <DatabaseStatus />
       </Group>
     </Stack>

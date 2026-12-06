@@ -1,0 +1,12 @@
+.button {
+  position: fixed;
+  right: var(--mantine-spacing-md);
+  bottom: calc(64px + env(safe-area-inset-bottom) + var(--mantine-spacing-sm));
+  z-index: 150;
+  box-shadow: var(--mantine-shadow-md);
+
+  @media (min-width: 48em) {
+    right: var(--mantine-spacing-lg);
+    bottom: var(--mantine-spacing-lg);
+  }
+}

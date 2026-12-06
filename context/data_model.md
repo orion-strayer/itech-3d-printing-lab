@@ -7,18 +7,23 @@ Roles: **public** (not signed in), **user** (lab user), **manager**.
 ## Phase 0 (exists)
 - `ping()` function: returns `'ok'`; used by the keep-alive job and the home page.
 
-## Phase 1
+## Phase 1 (migration `20261205000000_troubleshooting_log.sql`)
 | Table | Columns | Access |
 |---|---|---|
-| `profiles` | id (= auth user), name, role `user`/`manager` | read: signed in; edit own name; managers set roles |
-| `printers` | name, model, location, status `ok`/`degraded`/`down`/`maintenance`, notes, created_at | read: everyone; write: managers |
-| `issues` | printer_id, title, description, status `open`/`resolved`, resolution, reported_by, created_at, resolved_at | read: everyone; create: users (reports); edit: managers |
-| `entries` | issue_id, kind `note`/`tried`/`result`/`fix`/`ai`, text, attachments (jsonb: path, name, type, size), created_by, created_at | read: everyone; write: managers |
-| `feedback` | message, page_url, user_agent, user_id (nullable), status `new`/`done`, created_at | create: everyone; read/edit: managers |
+| `profiles` | id (= auth user), name, email, role `user`/`manager`, created_at. Created by a trigger on first sign-in (name from Google). | signed in: read id/name/role of everyone; edit own name. Email: managers only, via `list_users()`. Role: managers only, via `set_user_role()`; a manager can't demote themself. |
+| `printers` | name, model, location, status `ok`/`degraded`/`down`/`maintenance`, notes, archived, legacy_id, created_at, updated_at | read: everyone; write: managers. Can't be deleted while it has issues: archive instead. |
+| `issues` | printer_id, title, description, status `open`/`resolved`, resolution, created_by, legacy_id, created_at, updated_at, resolved_at | read: everyone; write: managers |
+| `entries` | issue_id, kind `note`/`tried`/`result`/`fix`/`ai`, body, attachments (jsonb array of `{bucket, path, name, type, size}`), created_by, legacy_id, created_at, updated_at. Inserting one bumps the issue's updated_at. | read: everyone; write: managers |
+| `reports` | printer_id, description, reporter_name, attachments (max 3), status `new`/`accepted`/`dismissed`, issue_id, created_by, created_at | create and read: anyone (new reports are status `new` only, and may name an open issue of the same printer); handle (accept/dismiss/delete): managers |
+| `feedback` | message, page_url, user_agent, status `new`/`done`, created_by, created_at | create: anyone; read/handle: managers |
 
-Storage bucket `media`: photos and videos, path `<issue_id>/<file>`, 50 MB per file.
-
-The legacy `data/db.json` maps directly: printers → `printers`, issues → `issues`, entries → `entries` (same kinds).
+- `reports.issue_id`: while `new`, the open issue the reporter added it to (or null for a new problem); once `accepted`, the issue it went into.
+- Author names: anon can query profile columns but no rows match, so names show only when signed in.
+- `search_issues(q)`: substring search over issue title, description, resolution and entry bodies; respects RLS.
+- Realtime publication: printers, issues, entries, reports, feedback.
+- Storage: `media` (public read, managers write, 50 MB, images and videos), path `<issue_id>/<file>`. `report-photos` (public read, anyone uploads, managers delete, 50 MB, images and videos; the name predates videos). Managers can also select both buckets' objects (Storage needs that to delete); files themselves are public by URL.
+- `legacy_id` lets `scripts/import-legacy.ts` re-run safely: the legacy `data/db.json` maps printers → `printers`, issues → `issues`, entries → `entries` (same kinds; `text` → `body`).
+- Tested by `app/scripts/test-db.mjs` (`npm run test:db`).
 
 ## Later phases
 - `help_links` (2): model, symptom tags, url, title, notes.
