@@ -4,6 +4,7 @@ Web app for a university 3D printing lab. Main job: a troubleshooting log of pri
 
 - Stack: React + Vite + TypeScript + Mantine in `app/`, Supabase (Postgres, Auth, Storage, Realtime) in `supabase/`, hosted on Vercel. Free plans only.
 - Users reach it on phones over eduroam: mobile-first, simple, large touch targets.
+- The lab is run by one student (the owner) with about 4 hours a week for it. Little hierarchy between managers and lab users: make it as easy as possible for anyone to contribute to troubleshooting, and keep managers' upkeep small.
 - `legacy/` is the old local prototype; `data/` holds its real lab data. Never delete or commit `data/`.
 
 Read before working:

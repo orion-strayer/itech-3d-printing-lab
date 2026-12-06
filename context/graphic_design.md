@@ -1,19 +1,18 @@
 # Graphic design
 
-Calm, airy and readable on a phone in a busy lab: blues, grays and white.
+Plain and readable on a phone in a busy lab: black and white, gray structure, one blue accent.
 
 ## Colour
 Defined in `app/src/theme.ts`. Light and dark mode follow the device.
 
-| Name | Hex | Use |
+| Role | Light mode | Dark mode |
 |---|---|---|
-| Navy | `#121f5c` | Logo background, headings accents, browser theme colour |
-| Blue | `#5b81bd` | Highlights, links in dark mode, illustrations |
-| Light blue | `#a8bbd5` | Soft backgrounds, selected states, filament in the logo |
-| Off-white | `#f3f4f7` | Page background (light mode) |
-| Warm gray | `#c8c3c1` | Neutral badges (e.g. Maintenance), dividers on white |
+| Background | white | black |
+| Text | black | white |
+| Structural UI (borders, cards, inputs, dividers, neutral badges) | Mantine gray | Mantine dark gray (`dark` scale) |
+| Accent (buttons, links, active navigation, selection) | Mantine `blue`, shade 8 | Mantine `blue`, shade 8 |
 
-Mantine colour `lab` is a 10-shade scale from light blue to navy built around these; it is the primary colour. Buttons use shade 7 (`#2c4a8a`) in light mode and shade 6 in dark mode so white text stays readable (WCAG AA). `stone` is the warm-gray scale. Dark mode uses navy-tinted darks (`dark` scale) instead of neutral black.
+Shade 8 (`#1971c2`) keeps white text on blue buttons readable (WCAG AA). No other brand colours: the navy logo tile is the only exception.
 
 Functional colours stay standard so they're recognised at a glance:
 
@@ -22,7 +21,7 @@ Functional colours stay standard so they're recognised at a glance:
 | Printer OK / resolved | green |
 | Degraded / open issue | orange |
 | Down / error | red |
-| Maintenance | stone |
+| Maintenance | gray |
 | Entry: Note / Tried / Result / Fix | gray / blue / violet / green |
 | Entry: AI suggestion | cyan, always labelled "AI suggestion" |
 

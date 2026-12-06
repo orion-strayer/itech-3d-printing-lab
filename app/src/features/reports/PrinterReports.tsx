@@ -6,39 +6,40 @@ import { ReportCard } from './ReportCard'
 import { ReportModal } from './ReportModal'
 import { usePrinterReports } from './api'
 
-/** "Report a problem" for everyone, and the printer's reports that no manager has handled yet. */
-export function PrinterReports({ printer }: { printer: Printer }) {
-  const reports = usePrinterReports(printer.id)
+/** "Report a problem": for everyone, managers included (a quick way to note an observation). */
+export function ReportButton({ printer, issue }: { printer: Pick<Printer, 'id' | 'name'>; issue?: { id: string; title: string } }) {
   const [reporting, setReporting] = useState(false)
-
   return (
-    <Stack gap="sm">
+    <>
       <Button
-        variant="light"
-        color="orange"
         h={44}
+        variant={issue ? 'default' : 'filled'}
         leftSection={<IconMessageReport size={18} stroke={1.6} />}
         onClick={() => setReporting(true)}
       >
-        Report a problem
+        {issue ? 'Add what you saw' : 'Report a problem'}
       </Button>
+      {reporting && <ReportModal printer={printer} issue={issue} onClose={() => setReporting(false)} />}
+    </>
+  )
+}
 
-      {reports.error && <Alert color="red">Couldn't load reports: {reports.error.message}</Alert>}
-      {reports.data && reports.data.length > 0 && (
-        <>
-          <Title order={3} mt="sm">
-            New reports
-          </Title>
-          <Text size="sm" c="dimmed" mt={-6}>
-            Reported by lab users. A manager will look at them.
-          </Text>
-          {reports.data.map((report) => (
-            <ReportCard key={report.id} report={report} />
-          ))}
-        </>
-      )}
+/** A printer's reports that no manager has sorted yet (those not about a particular issue). */
+export function PrinterReports({ printer }: { printer: Printer }) {
+  const reports = usePrinterReports(printer.id)
+  const loose = reports.data?.filter((r) => !r.issue_id) ?? []
 
-      {reporting && <ReportModal printer={printer} onClose={() => setReporting(false)} />}
+  if (reports.error) return <Alert color="red">Couldn't load reports: {reports.error.message}</Alert>
+  if (loose.length === 0) return null
+  return (
+    <Stack gap="sm">
+      <Title order={3}>New reports</Title>
+      <Text size="sm" c="dimmed" mt={-6}>
+        Not sorted into an issue yet.
+      </Text>
+      {loose.map((report) => (
+        <ReportCard key={report.id} report={report} />
+      ))}
     </Stack>
   )
 }

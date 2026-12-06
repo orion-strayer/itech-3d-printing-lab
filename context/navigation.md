@@ -12,8 +12,8 @@ Items are defined once in `app/src/nav.ts`.
 |---|---|---|
 | `/` | Home: announcements, printer status grid, my bookings | 0 (shell) |
 | `/printers` | Printer list with status | 1 |
-| `/printers/:id` | Printer: open issues, history, "Report a problem", Diagnose | 1–2 |
-| `/issues/:id` | Issue timeline, add entry, resolve | 1 |
+| `/printers/:id` | Printer: "Report a problem", open issues, unsorted reports, notes, history, Diagnose | 1–2 |
+| `/issues/:id` | Issue timeline; managers add entries and resolve; lab users "Add what you saw" (a report on the issue, which a manager adds to the log in one tap) | 1 |
 | `/book` | Booking calendar | 3 |
 | `/learn` | Tutorials by section | 5 |
 | `/more` | List of secondary pages (phones) | 0 |

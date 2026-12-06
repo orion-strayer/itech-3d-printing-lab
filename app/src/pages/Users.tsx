@@ -112,7 +112,7 @@ export function Users() {
                   Joined {joined(user.created_at)}
                 </Text>
               </Stack>
-              <Badge color={user.role === 'manager' ? 'lab' : 'stone'} variant="light" style={{ flexShrink: 0 }}>
+              <Badge color={user.role === 'manager' ? 'blue' : 'gray'} variant="light" style={{ flexShrink: 0 }}>
                 {roleLabel[user.role]}
               </Badge>
             </Group>

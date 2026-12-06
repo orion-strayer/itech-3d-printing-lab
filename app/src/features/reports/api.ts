@@ -18,13 +18,17 @@ export type Report = {
   created_at: string
 }
 
-export type ReportWithPrinter = Report & { printer: { id: string; name: string } }
+export type ReportWithPrinter = Report & {
+  printer: { id: string; name: string }
+  issue: { id: string; title: string } | null
+}
 
 const COLUMNS = 'id, printer_id, description, reporter_name, attachments, status, issue_id, created_at'
 
 export const reportKeys = {
   all: ['reports'] as const,
   forPrinter: (printerId: string) => ['reports', 'printer', printerId] as const,
+  forIssue: (issueId: string) => ['reports', 'issue', issueId] as const,
   inbox: (handled: boolean) => ['reports', 'inbox', handled] as const,
 }
 
@@ -46,13 +50,31 @@ export function usePrinterReports(printerId: string) {
   })
 }
 
+/** New reports that someone added to this issue, oldest first (they read like a thread). */
+export function useIssueReports(issueId: string) {
+  return useQuery({
+    queryKey: reportKeys.forIssue(issueId),
+    enabled: supabase !== null,
+    queryFn: async (): Promise<Report[]> => {
+      const { data, error } = await supabase!
+        .from('reports')
+        .select(COLUMNS)
+        .eq('issue_id', issueId)
+        .eq('status', 'new')
+        .order('created_at', { ascending: true })
+      if (error) throw error
+      return data as unknown as Report[]
+    },
+  })
+}
+
 /** Manager inbox: new reports (oldest first, to work through) or the 50 most recently filed handled ones. */
 export function useInboxReports(handled: boolean) {
   return useQuery({
     queryKey: reportKeys.inbox(handled),
     enabled: supabase !== null,
     queryFn: async (): Promise<ReportWithPrinter[]> => {
-      const query = supabase!.from('reports').select(`${COLUMNS}, printer:printers(id, name)`)
+      const query = supabase!.from('reports').select(`${COLUMNS}, printer:printers(id, name), issue:issues(id, title)`)
       const { data, error } = handled
         ? await query.neq('status', 'new').order('created_at', { ascending: false }).limit(50)
         : await query.eq('status', 'new').order('created_at', { ascending: true })
@@ -89,9 +111,16 @@ function useInvalidateReports() {
     ])
 }
 
-export type NewReport = { printer_id: string; description: string; reporter_name: string; files: File[] }
+export type NewReport = {
+  printer_id: string
+  /** An open issue of the same printer the report is about, if any. */
+  issue_id?: string
+  description: string
+  reporter_name: string
+  files: File[]
+}
 
-/** Anyone, signed in or not, can file a report with up to 3 photos. */
+/** Anyone, signed in or not, can file a report with up to 3 photos or videos. */
 export function useFileReport() {
   const invalidate = useInvalidateReports()
   return useMutation({

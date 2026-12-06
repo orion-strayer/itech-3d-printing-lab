@@ -14,13 +14,14 @@ Roles: **public** (not signed in), **user** (lab user), **manager**.
 | `printers` | name, model, location, status `ok`/`degraded`/`down`/`maintenance`, notes, archived, legacy_id, created_at, updated_at | read: everyone; write: managers. Can't be deleted while it has issues: archive instead. |
 | `issues` | printer_id, title, description, status `open`/`resolved`, resolution, created_by, legacy_id, created_at, updated_at, resolved_at | read: everyone; write: managers |
 | `entries` | issue_id, kind `note`/`tried`/`result`/`fix`/`ai`, body, attachments (jsonb array of `{bucket, path, name, type, size}`), created_by, legacy_id, created_at, updated_at. Inserting one bumps the issue's updated_at. | read: everyone; write: managers |
-| `reports` | printer_id, description, reporter_name, attachments (max 3), status `new`/`accepted`/`dismissed`, issue_id, created_by, created_at | create and read: anyone (new reports are status `new` only); handle (accept/dismiss/delete): managers |
+| `reports` | printer_id, description, reporter_name, attachments (max 3), status `new`/`accepted`/`dismissed`, issue_id, created_by, created_at | create and read: anyone (new reports are status `new` only, and may name an open issue of the same printer); handle (accept/dismiss/delete): managers |
 | `feedback` | message, page_url, user_agent, status `new`/`done`, created_by, created_at | create: anyone; read/handle: managers |
 
+- `reports.issue_id`: while `new`, the open issue the reporter added it to (or null for a new problem); once `accepted`, the issue it went into.
 - Author names: anon can query profile columns but no rows match, so names show only when signed in.
 - `search_issues(q)`: substring search over issue title, description, resolution and entry bodies; respects RLS.
 - Realtime publication: printers, issues, entries, reports, feedback.
-- Storage: `media` (public read, managers write, 50 MB, images and videos), path `<issue_id>/<file>`. `report-photos` (public read, anyone uploads, managers delete, 10 MB, images only). Managers can also select both buckets' objects (Storage needs that to delete); files themselves are public by URL.
+- Storage: `media` (public read, managers write, 50 MB, images and videos), path `<issue_id>/<file>`. `report-photos` (public read, anyone uploads, managers delete, 50 MB, images and videos; the name predates videos). Managers can also select both buckets' objects (Storage needs that to delete); files themselves are public by URL.
 - `legacy_id` lets `scripts/import-legacy.ts` re-run safely: the legacy `data/db.json` maps printers → `printers`, issues → `issues`, entries → `entries` (same kinds; `text` → `body`).
 - Tested by `app/scripts/test-db.mjs` (`npm run test:db`).
 

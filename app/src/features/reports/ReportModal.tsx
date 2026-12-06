@@ -9,8 +9,15 @@ import { useFileReport } from './api'
 
 const NAME_KEY = 'reporter-name'
 
-/** "Report a problem" form for anyone, signed in or not. Mount only while open. */
-export function ReportModal({ printer, onClose }: { printer: Printer; onClose: () => void }) {
+type Props = {
+  printer: Pick<Printer, 'id' | 'name'>
+  /** Set when adding to an open issue rather than reporting a new problem. */
+  issue?: { id: string; title: string }
+  onClose: () => void
+}
+
+/** "Report a problem" (or "Add what you saw" on an issue) for anyone, signed in or not. Mount only while open. */
+export function ReportModal({ printer, issue, onClose }: Props) {
   const isMobile = useMediaQuery('(max-width: 48em)', true)
   const file = useFileReport()
   const [description, setDescription] = useState('')
@@ -22,16 +29,18 @@ export function ReportModal({ printer, onClose }: { printer: Printer; onClose: (
     event.preventDefault()
     const reporter_name = name.trim()
     localStorage.setItem(NAME_KEY, reporter_name)
-    file.mutate({ printer_id: printer.id, description: description.trim(), reporter_name, files })
+    file.mutate({ printer_id: printer.id, issue_id: issue?.id, description: description.trim(), reporter_name, files })
   }
 
   return (
-    <Modal opened onClose={onClose} title={`Report a problem · ${printer.name}`} fullScreen={isMobile} size="lg">
+    <Modal opened onClose={onClose} title={issue ? `Add what you saw · ${issue.title}` : `Report a problem · ${printer.name}`} fullScreen={isMobile} size="lg">
       {file.isSuccess ? (
         <Stack gap="md" align="center" ta="center" py="lg">
           <IconCircleCheck size={48} stroke={1.6} color="var(--mantine-color-green-filled)" />
           <Text fw={500}>Thanks, your report is in.</Text>
-          <Text c="dimmed">A lab manager will look at it. It shows on this printer's page until then.</Text>
+          <Text c="dimmed">
+            A lab manager will add it to the log. Until then it shows on this {issue ? 'issue' : "printer's page"}.
+          </Text>
           <Button h={44} onClick={onClose}>
             Done
           </Button>
@@ -40,8 +49,8 @@ export function ReportModal({ printer, onClose }: { printer: Printer; onClose: (
         <form onSubmit={submit}>
           <Stack gap="md">
             <Textarea
-              label="What's wrong?"
-              placeholder="What you saw, and what you were printing"
+              label={issue ? 'What did you see or try?' : "What's wrong?"}
+              placeholder={issue ? 'e.g. Happened again on a PLA print' : 'What you saw, and what you were printing'}
               required
               autosize
               minRows={3}
@@ -61,9 +70,8 @@ export function ReportModal({ printer, onClose }: { printer: Printer; onClose: (
               files={files}
               onChange={setFiles}
               maxFiles={3}
-              maxBytes={10 * MB}
-              videos={false}
-              label="Add photo"
+              maxBytes={50 * MB}
+              videos
               disabled={file.isPending}
               onPreparingChange={setPreparing}
             />

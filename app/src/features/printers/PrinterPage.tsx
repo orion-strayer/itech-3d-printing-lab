@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useIsManager } from '../../lib/auth'
 import { PrinterIssues } from '../issues/PrinterIssues'
-import { PrinterReports } from '../reports/PrinterReports'
+import { PrinterReports, ReportButton } from '../reports/PrinterReports'
 import { PrinterFormModal } from './PrinterFormModal'
 import { StatusBadge } from './StatusBadge'
 import { statusMeta, statusOrder, useDeletePrinter, usePrinter, useUpdatePrinter, type Printer } from './api'
@@ -45,7 +45,7 @@ function PrinterDetails({ printer }: { printer: Printer }) {
       <BackLink />
 
       {printer.archived && (
-        <Alert color="stone" icon={<IconArchive size={18} />}>
+        <Alert color="gray" icon={<IconArchive size={18} />}>
           This printer is archived: it's hidden from the printer list but its history is kept.
         </Alert>
       )}
@@ -95,17 +95,20 @@ function PrinterDetails({ printer }: { printer: Printer }) {
       )}
       {update.error && !editing && <Alert color="red">Couldn't save: {update.error.message}</Alert>}
 
+      {!printer.archived && <ReportButton printer={printer} />}
+
+      {/* Open issues first: the quick log starts here. */}
+      <PrinterIssues printer={printer} part="open" />
+      <PrinterReports printer={printer} />
+
       {printer.notes && (
         <Stack gap={4}>
-          <Text fw={500}>Notes</Text>
+          <Title order={3}>Notes</Title>
           <Text style={{ whiteSpace: 'pre-wrap' }}>{printer.notes}</Text>
         </Stack>
       )}
 
-      {!printer.archived && <PrinterReports printer={printer} />}
-
-      <Divider />
-      <PrinterIssues printer={printer} />
+      <PrinterIssues printer={printer} part="history" />
 
       {editing && (
         <PrinterFormModal

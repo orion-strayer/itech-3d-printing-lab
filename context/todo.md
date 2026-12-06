@@ -87,6 +87,7 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 
 ## Phase 7: Polish
 - [ ] Dark mode review, accessibility pass.
+- [ ] Feedback categories: the sender picks what it's about (this website, the lab itself, a printer, other), and the inbox can filter by it. Needs a `category` column on `feedback`.
 - [ ] Move media to Cloudflare R2 if Supabase's 1 GB storage gets tight.
 - [ ] Google's own sign-in button (Google Identity Services + `supabase.auth.signInWithIdToken`) on the live site and localhost, so Google's screen names our site instead of `ddbbsoxnvhfkzjglggxa.supabase.co`. Load Google's script only when someone taps Sign in. Owner adds `http://localhost`, `http://localhost:5173` and `https://itech-3d-printing-lab.vercel.app` to the OAuth client's Authorized JavaScript origins. Vercel previews keep the current redirect sign-in (their addresses change per deploy). Afterwards brand verification can show the app name. (A Supabase custom domain would also fix it but is paid.)
 

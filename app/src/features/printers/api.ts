@@ -31,7 +31,7 @@ export const statusMeta: Record<PrinterStatus, { label: string; color: string; i
   ok: { label: 'OK', color: 'green', icon: IconCircleCheck },
   degraded: { label: 'Degraded', color: 'orange', icon: IconAlertTriangle },
   down: { label: 'Down', color: 'red', icon: IconCircleX },
-  maintenance: { label: 'Maintenance', color: 'stone', icon: IconTool },
+  maintenance: { label: 'Maintenance', color: 'gray', icon: IconTool },
 }
 
 export const statusOrder: PrinterStatus[] = ['ok', 'degraded', 'down', 'maintenance']

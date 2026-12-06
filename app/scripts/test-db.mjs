@@ -131,5 +131,19 @@ await as('authenticated', M, `delete from storage.objects where bucket_id = 'med
 await as('authenticated', M, `delete from storage.objects where bucket_id = 'report-photos' returning id`, rows(1))
 await as('authenticated', M, `delete from public.printers where id = '${printerId}'`, denied) // has issues: restrict
 
+// Reports on an open issue (anyone), not on a resolved one or another printer's
+const pr2 = await as('authenticated', M, `insert into public.printers (name) values ('Other printer') returning id`, ok)
+const otherIssue = await as('authenticated', M, `insert into public.issues (printer_id, title) values ('${pr2.rows[0].id}', 'Other') returning id`, ok)
+const doneIssue = await as('authenticated', M, `insert into public.issues (printer_id, title, status) values ('${printerId}', 'Old', 'resolved') returning id`, ok)
+await as('anon', null, `insert into public.reports (printer_id, issue_id, description) values ('${printerId}', '${issueId}', 'Saw it too')`, ok)
+await as('authenticated', U, `insert into public.reports (printer_id, issue_id, description) values ('${printerId}', '${issueId}', 'Me too')`, ok)
+await as('anon', null, `insert into public.reports (printer_id, issue_id, description) values ('${printerId}', '${doneIssue.rows[0].id}', 'x')`, denied)
+await as('anon', null, `insert into public.reports (printer_id, issue_id, description) values ('${printerId}', '${otherIssue.rows[0].id}', 'x')`, denied)
+await as('anon', null, `insert into public.reports (printer_id, issue_id, description, status) values ('${printerId}', '${issueId}', 'x', 'accepted')`, denied)
+const bucket = await db.query(`select allowed_mime_types, file_size_limit from storage.buckets where id = 'report-photos'`)
+const videosOk = bucket.rows[0].allowed_mime_types.includes('video/*') && Number(bucket.rows[0].file_size_limit) === 52428800
+console.log(videosOk ? 'PASS' : 'FAIL', 'report-photos takes videos up to 50 MB')
+if (!videosOk) failures++
+
 console.log(failures === 0 ? '\nALL PASSED' : `\n${failures} FAILED`)
 process.exit(failures === 0 ? 0 : 1)

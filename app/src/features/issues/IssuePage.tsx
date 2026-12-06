@@ -6,6 +6,8 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useIsManager } from '../../lib/auth'
 import { formatDate, formatDateTime } from '../../lib/format'
 import { StatusBadge } from '../printers/StatusBadge'
+import { ReportButton } from '../reports/PrinterReports'
+import { IssueReports } from '../reports/IssueReports'
 import { IssueStatusBadge } from './IssueStatusBadge'
 import { EntryComposer, Timeline } from './Timeline'
 import { useDeleteIssue, useEntries, useIssue, useUpdateIssue, type IssueWithPrinter } from './api'
@@ -60,7 +62,7 @@ function IssueDetails({ issue }: { issue: IssueWithPrinter }) {
           <Title order={2} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             {issue.title}
           </Title>
-          <Group gap={4} wrap="nowrap" mt={4}>
+          <Group gap={4} wrap="nowrap" mt={4} style={{ flexShrink: 0 }}>
             <IssueStatusBadge status={issue.status} size="lg" />
             {isManager && (
               <Menu position="bottom-end">
@@ -119,6 +121,9 @@ function IssueDetails({ issue }: { issue: IssueWithPrinter }) {
       <Divider />
       <Title order={3}>Log</Title>
       {isManager && <EntryComposer issueId={issue.id} />}
+      {/* Lab users add what they saw as a report; a manager adds it to the log with one tap. */}
+      {!isManager && !resolved && <ReportButton printer={issue.printer} issue={issue} />}
+      <IssueReports issueId={issue.id} />
       <Timeline issueId={issue.id} />
 
       {dialog === 'resolve' && <ResolveModal issue={issue} onClose={() => setDialog(null)} />}

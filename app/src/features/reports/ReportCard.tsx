@@ -16,15 +16,25 @@ const statusBadge = {
   dismissed: { label: 'Dismissed', color: 'gray' },
 } as const
 
-/** One problem report. Managers get Accept / Dismiss (new) or Back to new / Delete (dismissed). */
-export function ReportCard({ report, showPrinter }: { report: Report | ReportWithPrinter; showPrinter?: boolean }) {
+type CardProps = {
+  report: Report | ReportWithPrinter
+  /** Inbox: show which printer (and issue) the report is about. */
+  showPrinter?: boolean
+  /** Issue page: managers add the report to this issue's log in one tap. */
+  quickAdd?: boolean
+}
+
+/** One report. Managers get Accept / Dismiss (new) or Back to new / Delete (dismissed). */
+export function ReportCard({ report, showPrinter, quickAdd }: CardProps) {
   const isManager = useIsManager()
   const setStatus = useSetReportStatus()
   const remove = useDeleteReport()
+  const add = useAcceptReport()
   const [accepting, setAccepting] = useState(false)
   const printer = 'printer' in report ? report.printer : null
+  const issue = 'issue' in report ? report.issue : null
   const badge = statusBadge[report.status]
-  const error = setStatus.error ?? remove.error
+  const error = setStatus.error ?? remove.error ?? add.error
 
   return (
     <Card withBorder padding="md">
@@ -47,6 +57,14 @@ export function ReportCard({ report, showPrinter }: { report: Report | ReportWit
           </Badge>
         )}
       </Group>
+      {showPrinter && issue && report.status === 'new' && (
+        <Text size="sm" mb={4}>
+          About{' '}
+          <Anchor component={Link} to={`/issues/${issue.id}`} size="sm">
+            {issue.title}
+          </Anchor>
+        </Text>
+      )}
       <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{report.description}</Text>
       <AttachmentGallery attachments={report.attachments} />
 
@@ -67,9 +85,20 @@ export function ReportCard({ report, showPrinter }: { report: Report | ReportWit
           >
             Dismiss
           </Button>
-          <Button h={44} leftSection={<IconCheck size={18} stroke={1.6} />} onClick={() => setAccepting(true)}>
-            Accept
-          </Button>
+          {quickAdd && report.issue_id ? (
+            <Button
+              h={44}
+              leftSection={<IconCheck size={18} stroke={1.6} />}
+              loading={add.isPending}
+              onClick={() => add.mutate({ report, target: { kind: 'existing', issueId: report.issue_id! } })}
+            >
+              Add to log
+            </Button>
+          ) : (
+            <Button h={44} leftSection={<IconCheck size={18} stroke={1.6} />} onClick={() => setAccepting(true)}>
+              Accept
+            </Button>
+          )}
         </Group>
       )}
       {isManager && report.status === 'dismissed' && (
@@ -116,9 +145,13 @@ function AcceptReportModal({ report, onClose }: { report: Report; onClose: () =>
   const issues = usePrinterIssues(report.printer_id)
   const open = issues.data?.filter((i) => i.status === 'open') ?? []
 
-  const [mode, setMode] = useState<'new' | 'existing'>('new')
+  const [choice, setChoice] = useState<'new' | 'existing' | null>(null)
   const [title, setTitle] = useState(() => report.description.split('\n')[0].slice(0, 120))
-  const [issueId, setIssueId] = useState<string | null>(null)
+  const [picked, setPicked] = useState<string | null>(null)
+  // The reporter's issue is preselected while it's still open.
+  const suggested = open.some((i) => i.id === report.issue_id) ? report.issue_id : null
+  const mode = choice ?? (suggested ? 'existing' : 'new')
+  const issueId = picked ?? suggested
   const [status, setStatus] = useState<PrinterStatus | null>(null)
   const current = printer.data?.status
   const chosenStatus = status ?? (current === 'ok' ? 'degraded' : current) ?? 'degraded'
@@ -150,7 +183,7 @@ function AcceptReportModal({ report, onClose }: { report: Report; onClose: () =>
               { value: 'existing', label: 'Open issue', disabled: open.length === 0 },
             ]}
             value={mode}
-            onChange={(m) => setMode(m as 'new' | 'existing')}
+            onChange={(m) => setChoice(m as 'new' | 'existing')}
           />
           {mode === 'new' ? (
             <>
@@ -181,7 +214,7 @@ function AcceptReportModal({ report, onClose }: { report: Report; onClose: () =>
               required
               data={open.map((i) => ({ value: i.id, label: i.title }))}
               value={issueId}
-              onChange={setIssueId}
+              onChange={setPicked}
               allowDeselect={false}
               comboboxProps={{ withinPortal: true }}
             />

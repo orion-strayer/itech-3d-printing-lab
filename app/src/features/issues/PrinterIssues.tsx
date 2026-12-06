@@ -35,14 +35,26 @@ function IssueCard({ issue }: { issue: IssueSummary }) {
   )
 }
 
-/** The issues section of a printer page: open issues first, then the resolved history. */
-export function PrinterIssues({ printer }: { printer: Printer }) {
+/** A printer's open issues (with "New issue" for managers), or its resolved history. */
+export function PrinterIssues({ printer, part }: { printer: Printer; part: 'open' | 'history' }) {
   const isManager = useIsManager()
   const issues = usePrinterIssues(printer.id)
   const [adding, setAdding] = useState(false)
 
   const open = issues.data?.filter((i) => i.status === 'open') ?? []
   const resolved = issues.data?.filter((i) => i.status === 'resolved') ?? []
+
+  if (part === 'history') {
+    if (resolved.length === 0) return null
+    return (
+      <Stack gap="sm">
+        <Title order={3}>History</Title>
+        {resolved.map((issue) => (
+          <IssueCard key={issue.id} issue={issue} />
+        ))}
+      </Stack>
+    )
+  }
 
   return (
     <Stack gap="sm">
@@ -62,16 +74,6 @@ export function PrinterIssues({ printer }: { printer: Printer }) {
         <IssueCard key={issue.id} issue={issue} />
       ))}
 
-      {resolved.length > 0 && (
-        <>
-          <Title order={3} mt="md">
-            History
-          </Title>
-          {resolved.map((issue) => (
-            <IssueCard key={issue.id} issue={issue} />
-          ))}
-        </>
-      )}
 
       {adding && <NewIssueModal printer={printer} onClose={() => setAdding(false)} />}
     </Stack>
