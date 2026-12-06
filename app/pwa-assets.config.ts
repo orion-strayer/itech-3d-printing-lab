@@ -2,14 +2,15 @@ import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/conf
 
 // Makes the PNG icons phones need from the SVG logo: `npm run icons`.
 // Output goes next to the logo in assets/icons/ and is committed.
-const navy = '#121f5c' // the logo's tile colour, so padding and corners blend in
+const tile = '#ffffff' // the logo's tile colour, so padding and corners blend in
 
 export default defineConfig({
   headLinkOptions: { preset: '2023' },
   preset: {
     ...minimal2023Preset,
-    maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: navy } },
-    apple: { ...minimal2023Preset.apple, resizeOptions: { background: navy } },
+    // The logo SVG already has its own margin, so only a little extra padding here.
+    maskable: { ...minimal2023Preset.maskable, padding: 0.1, resizeOptions: { background: tile } },
+    apple: { ...minimal2023Preset.apple, padding: 0.05, resizeOptions: { background: tile } },
   },
   images: ['../assets/icons/icon.svg'],
 })

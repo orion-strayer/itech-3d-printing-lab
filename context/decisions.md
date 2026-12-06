@@ -28,3 +28,4 @@ One line each: date, decision, why.
 - 2026-12-06: Live updates only invalidate cached queries (one Realtime channel, batched for 300 ms) instead of patching data from the change events: simpler, and row-level security still decides what each person sees. Refetch on focus and reconnect covers what Realtime misses while a phone sleeps.
 - 2026-12-06: Search sits in the header on every page rather than in the tab bar: the tab bar is full, and finding past fixes is the log's main use.
 - 2026-12-06: The service worker caches only the app shell, never Supabase data, so nobody sees a stale printer status. New versions wait for a tap on Reload rather than reloading themselves, so a half-typed report isn't lost.
+- 2026-12-06: New logo (owner's choice): a filament spool in black dots, replacing the navy printer-frame icon. Stored as SVG circles traced from the owner's image, so it's sharp at every size; a dots-only version follows light/dark mode in the header.

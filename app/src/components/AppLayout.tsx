@@ -43,7 +43,7 @@ export function AppLayout() {
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-            <Image src="/icons/icon.svg" alt="" w={28} h={28} />
+            <Image src="/icons/logo.svg" alt="" w={32} h={32} />
             <Text fw={500} truncate>
               ITECH 3D Printing Lab
             </Text>

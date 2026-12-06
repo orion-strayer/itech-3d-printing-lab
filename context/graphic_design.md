@@ -12,7 +12,7 @@ Defined in `app/src/theme.ts`. Light and dark mode follow the device.
 | Structural UI (borders, cards, inputs, dividers, neutral badges) | Mantine gray | Mantine dark gray (`dark` scale) |
 | Accent (buttons, links, active navigation, selection) | Mantine `blue`, shade 8 | Mantine `blue`, shade 8 |
 
-Shade 8 (`#1971c2`) keeps white text on blue buttons readable (WCAG AA). No other brand colours: the navy logo tile is the only exception.
+Shade 8 (`#1971c2`) keeps white text on blue buttons readable (WCAG AA). No other brand colours: the logo is black and white too.
 
 Functional colours stay standard so they're recognised at a glance:
 
@@ -38,5 +38,9 @@ Status is never shown by colour alone: always add a word or icon.
 - Content max width 640 px for reading pages; lists and calendars may go wider.
 
 ## Assets
-- Logo / app icon: `assets/icons/icon.svg` (navy tile, printer frame, light-blue filament). The PNG app icons next to it (home screen, Android, iPhone) are made from it with `npm run icons` in `app/`: rerun after changing the logo.
+- Logo: a filament spool drawn in black dots (owner's choice, 2026-12-06). The original image is `design/logo/source.jpg`; `design/logo/vectorize_dots.py` finds its dots and `design/logo/make_svgs.py` writes them as SVG circles (about 1,450 dots), so the logo stays sharp at any size.
+  - `assets/icons/logo.svg`: dots only, black in light mode and white in dark mode. Used in the header and as the browser-tab icon.
+  - `assets/icons/icon.svg`: black dots on a white rounded tile. Source of the app icons.
+  - The PNG app icons next to them (home screen, Android, iPhone, `favicon.ico`) are made from `icon.svg` with `npm run icons` in `app/`: rerun after changing the logo.
+  - Below about 32 px the dots blur into a gray spool shape; fine for a favicon, but don't use the logo smaller than that in the UI.
 - Put only web-ready files in `assets/` (SVG, WebP, WOFF2, and the generated PNG app icons, which phones require); keep large design source files elsewhere.
