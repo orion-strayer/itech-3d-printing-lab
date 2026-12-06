@@ -5,8 +5,8 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 ## Where we left off (2026-12-06)
 - **Branch:** `phase1-troubleshooting-log`, pushed; draft PR https://github.com/orion-strayer/itech-3d-printing-lab/pull/1 (not merged). Branch preview: https://itech-3d-printing-lab-git-phase1-troubleshooting-log-orion-27ce.vercel.app (behind Vercel login). The live site still runs Phase 0 from `main`.
 - **Database:** all three migrations are applied to the live database (Phase 1 schema, managers can select storage objects, reports on open issues + videos in reports).
-- **Built:** blocks 1–6 of the day plan below (sign-in and Users, printers, issues, photos/videos, reports + feedback + inbox, search + live updates). Google sign-in setup is done; the owner is manager.
-- **Next:** block 7 (installable app), then the stretch items. End of the testing: delete the TEST printer's data (its issues, entries, reports, report photos and feedback) and the printer itself, which also tests Delete.
+- **Built:** blocks 1–7 of the day plan below (sign-in and Users, printers, issues, photos/videos, reports + feedback + inbox, search + live updates, installable app). Google sign-in setup is done; the owner is manager.
+- **Next:** the stretch items (weekly backup, legacy import, QR sheet). End of the testing: delete the TEST printer's data (its issues, entries, reports, report photos and feedback) and the printer itself, which also tests Delete.
 - **The browser pane is signed out** (Claude signed it out by mistake on 2026-12-05). Manager flows need the owner to sign in there again, or to test on the phone.
 - **Notes for the next session:**
   - Agents running `npx supabase db push --remote` must add `--yes`, and only after the owner approves the migration; run `npm run test:db` first.
@@ -29,7 +29,7 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 4. [x] Photos and videos on entries: shrink images in the browser, reject videos over 50 MB, `media/<issue_id>/<file>`.
 5. [x] Reports: "Report a problem" form on the printer page (name field "Your name (optional, shown to everyone)", up to 3 photos); manager inbox to accept into an issue or dismiss. Feedback button on every page + manager inbox. (The manager side of the inbox isn't clicked through in the pane yet: Claude signed the pane out by mistake. Accept from the printer page and dismiss were tested before that.)
 6. [x] Search page (`search_issues`), Realtime invalidation, refetch on focus.
-7. [ ] Installable app (vite-plugin-pwa, manifest, icons).
+7. [x] Installable app (vite-plugin-pwa, manifest, icons).
 - Stretch, or the next day: weekly backup workflow (needs the owner to add a GitHub secret), then the legacy import, then the QR sheet.
 
 **Owner check-ins (all doable from the phone):** phone test of each preview; answers to questions as they come up; approval for anything outside the plan. At the end of the day: delete "TEST printer" data, update this file and `done.md`, and leave the draft PR open (no merge without the owner).
@@ -45,7 +45,7 @@ One long session the owner steers from their phone (Claude mobile app / claude.a
 - [x] Live sync with Supabase Realtime; refetch on window focus as a fallback.
 - [x] Lab users can report a problem; managers sort reports into issues.
 - [x] Feedback button on every page → `feedback` table; manager inbox page.
-- [ ] Installable on phones (vite-plugin-pwa, manifest, icons).
+- [x] Installable on phones (vite-plugin-pwa, manifest, icons).
 - [x] `/privacy` page: what's stored, who sees it, how to get it deleted (EU users, so GDPR applies).
 - [ ] Publish the Google app (owner, later): Branding needs homepage `https://itech-3d-printing-lab.vercel.app` and privacy link `https://itech-3d-printing-lab.vercel.app/privacy`. Until then it stays in Testing mode: add each manager under Audience → Test users (max 100).
 - [ ] Weekly database backup via GitHub Actions, set up **before** the legacy import (one project holds the only copy of real data; the free plan has no downloadable backups).

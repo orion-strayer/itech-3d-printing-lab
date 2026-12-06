@@ -38,5 +38,5 @@ Status is never shown by colour alone: always add a word or icon.
 - Content max width 640 px for reading pages; lists and calendars may go wider.
 
 ## Assets
-- Logo / app icon: `assets/icons/icon.svg` (navy tile, printer frame, light-blue filament).
-- Put only web-ready files in `assets/` (SVG, WebP, WOFF2); keep large design source files elsewhere.
+- Logo / app icon: `assets/icons/icon.svg` (navy tile, printer frame, light-blue filament). The PNG app icons next to it (home screen, Android, iPhone) are made from it with `npm run icons` in `app/`: rerun after changing the logo.
+- Put only web-ready files in `assets/` (SVG, WebP, WOFF2, and the generated PNG app icons, which phones require); keep large design source files elsewhere.

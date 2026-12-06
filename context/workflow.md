@@ -10,6 +10,8 @@ Run from `app/` unless noted.
 | Lint | `npm run lint` |
 | Typecheck + build | `npm run build` |
 | Test migrations and access rules in an in-memory Postgres (run before every `db push`) | `npm run test:db` |
+| Remake the PNG app icons after changing `assets/icons/icon.svg` | `npm run icons` |
+| Try the installable app (service worker runs only in a production build) | `npm run build`, then `npm run preview` (launch config `app-built`, port 4173) |
 | New migration (repo root) | `npx supabase migration new <name>` |
 | Point the CLI at a project (repo root) | `npx supabase link --project-ref <ref>` |
 | Apply migrations to the linked project (repo root; without `--remote` the CLI targets a local Docker database we don't use) | `npx supabase db push --remote` |

@@ -1,0 +1,14 @@
+.prompt {
+  position: fixed;
+  left: var(--mantine-spacing-md);
+  right: var(--mantine-spacing-md);
+  /* Above the tab bar and the feedback button on phones. */
+  bottom: calc(64px + env(safe-area-inset-bottom) + 68px);
+  z-index: 200;
+  max-width: 480px;
+  margin-inline: auto;
+
+  @media (min-width: 48em) {
+    bottom: calc(var(--mantine-spacing-lg) + 60px);
+  }
+}

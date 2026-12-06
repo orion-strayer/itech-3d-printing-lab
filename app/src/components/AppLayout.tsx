@@ -4,6 +4,7 @@ import { IconSearch } from '@tabler/icons-react'
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router'
 import { FeedbackButton } from '../features/feedback/FeedbackButton'
 import { AccountMenu, AuthErrorAlert } from './AccountMenu'
+import { UpdatePrompt } from './UpdatePrompt'
 import { moreNav, primaryNav, secondaryNav, type NavItem } from '../nav'
 import classes from './AppLayout.module.css'
 
@@ -82,6 +83,7 @@ export function AppLayout() {
         {/* Room to scroll the last item out from under the feedback button. */}
         <Box h={64} />
         <FeedbackButton />
+        <UpdatePrompt />
       </AppShell.Main>
 
       <AppShell.Footer className={classes.tabBar}>

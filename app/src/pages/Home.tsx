@@ -2,6 +2,7 @@ import { Alert, Anchor, Badge, Group, Stack, Text, Title } from '@mantine/core'
 import { IconInbox } from '@tabler/icons-react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { InstallCard } from '../components/InstallCard'
 import { PrinterGrid } from '../features/printers/PrinterGrid'
 import { usePrinters } from '../features/printers/api'
 import { useInboxCount } from '../features/reports/api'
@@ -52,6 +53,9 @@ export function Home() {
         Printer status at a glance. Announcements and your bookings will appear here later.
       </Text>
       <InboxNote />
+      <Stack maw={640}>
+        <InstallCard dismissible />
+      </Stack>
       <Title order={3}>Printers</Title>
       <PrinterGrid
         printers={printers.data}
