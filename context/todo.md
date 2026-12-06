@@ -2,17 +2,12 @@
 
 Phases are in priority order. Each ends with something usable. Tick items here, then move finished phases or items to `done.md`.
 
-## Where we left off (2026-12-05)
-- **Branch:** `phase1-troubleshooting-log`, pushed; draft PR https://github.com/orion-strayer/itech-3d-printing-lab/pull/1. Branch preview: https://itech-3d-printing-lab-git-phase1-troubleshooting-log-orion-27ce.vercel.app (behind Vercel login). The live site still runs Phase 0 from `main`.
-- **Database:** the Phase 1 migration (`supabase/migrations/20261205000000_troubleshooting_log.sql`) **is applied to the live database**. Checked from outside with the publishable key: anon can read printers, reports, entries and search; can't read emails or feedback; can't write printers. All tables are still empty.
-- **Built on the branch so far:** the migration, its access test (`npm run test:db`, also in CI), the `/privacy` page (contact `st198561@stud.uni-stuttgart.de`), and Google sign-in (header button, avatar menu, `useAuth`/`useProfile`/`useIsManager`). No printer UI yet.
-- **Owner's setup, in progress (Google sign-in):**
-  - [x] Google Cloud project and OAuth web client created.
-  - [x] Client ID pasted into Supabase and Google provider on; **Email** provider off (checked 2026-12-05 via the public auth settings). Owner signed in on localhost and is manager (2026-12-05), so the whole Google setup works.
-  - [x] Supabase → Authentication → URL Configuration: Site URL `https://itech-3d-printing-lab.vercel.app`; Redirect URLs `http://localhost:5173/**` and `https://itech-3d-printing-lab-*-orion-27ce.vercel.app/**`.
-  - [x] Owner's Google account added under Google Auth Platform → Audience → Test users (app stays in Testing mode for now).
-  - [x] After the owner's first sign-in, make them manager in the Supabase SQL editor: `update public.profiles set role = 'manager' where email = '<owner's Google email>';`
-- **Next:** owner signs in once at `http://localhost:5173` (proves secret, redirect URLs and test user), then gets made manager. Then build: reports and the feedback button, live sync/search/installable app, the weekly backup workflow, the legacy import, and the QR sheet. Test everything with a printer named "TEST printer" and delete it afterwards.
+## Where we left off (2026-12-06)
+- **Branch:** `phase1-troubleshooting-log`, pushed; draft PR https://github.com/orion-strayer/itech-3d-printing-lab/pull/1 (not merged). Branch preview: https://itech-3d-printing-lab-git-phase1-troubleshooting-log-orion-27ce.vercel.app (behind Vercel login). The live site still runs Phase 0 from `main`.
+- **Database:** all three migrations are applied to the live database (Phase 1 schema, managers can select storage objects, reports on open issues + videos in reports).
+- **Built:** blocks 1–6 of the day plan below (sign-in and Users, printers, issues, photos/videos, reports + feedback + inbox, search + live updates). Google sign-in setup is done; the owner is manager.
+- **Next:** block 7 (installable app), then the stretch items. End of the testing: delete the TEST printer's data (its issues, entries, reports, report photos and feedback) and the printer itself, which also tests Delete.
+- **The browser pane is signed out** (Claude signed it out by mistake on 2026-12-05). Manager flows need the owner to sign in there again, or to test on the phone.
 - **Notes for the next session:**
   - Agents running `npx supabase db push --remote` must add `--yes`, and only after the owner approves the migration; run `npm run test:db` first.
   - The report form must label the name field "Your name (optional, shown to everyone)": reports are public.
