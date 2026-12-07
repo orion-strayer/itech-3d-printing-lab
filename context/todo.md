@@ -6,7 +6,7 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 - **Live:** Phase 1 (blocks 1–7) deployed to https://itech-3d-printing-lab.vercel.app on 2026-12-06 by merging PR https://github.com/orion-strayer/itech-3d-printing-lab/pull/1 into `main` (owner's request: nobody else uses it yet). Start new work on a new branch from `main`.
 - **Database:** all three migrations are applied to the live database (Phase 1 schema, managers can select storage objects, reports on open issues + videos in reports).
 - **Built:** blocks 1–7 of the day plan below (sign-in and Users, printers, issues, photos/videos, reports + feedback + inbox, search + live updates, installable app). Google sign-in setup is done; the owner is manager.
-- **Next:** the stretch items (weekly backup, legacy import, QR sheet). End of the testing: delete the TEST printer's data (its issues, entries, reports, report photos and feedback) and the printer itself, which also tests Delete.
+- **Next:** the weekly backup (owner adds a GitHub secret), then the legacy import, then the QR sheet. The live database is empty apart from the owner's profile (test data deleted 2026-12-07); the printer Delete button itself is still untested in the UI.
 - **The browser pane is signed out** (Claude signed it out by mistake on 2026-12-05). Manager flows need the owner to sign in there again, or to test on the phone.
 - **Notes for the next session:**
   - Agents running `npx supabase db push --remote` must add `--yes`, and only after the owner approves the migration; run `npm run test:db` first.
