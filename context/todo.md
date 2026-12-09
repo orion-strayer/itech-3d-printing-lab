@@ -2,37 +2,23 @@
 
 Phases are in priority order. Each ends with something usable. Tick items here, then move finished phases or items to `done.md`.
 
-## Where we left off (2026-12-06)
-- **Live:** Phase 1 (blocks 1–7) deployed to https://itech-3d-printing-lab.vercel.app on 2026-12-06 by merging PR https://github.com/orion-strayer/itech-3d-printing-lab/pull/1 into `main` (owner's request: nobody else uses it yet). Start new work on a new branch from `main`.
-- **Database:** all three migrations are applied to the live database (Phase 1 schema, managers can select storage objects, reports on open issues + videos in reports).
-- **Built:** blocks 1–7 of the day plan below (sign-in and Users, printers, issues, photos/videos, reports + feedback + inbox, search + live updates, installable app). Google sign-in setup is done; the owner is manager.
-- **Next:** the weekly backup (owner adds a GitHub secret), then the legacy import, then the QR sheet. The live database is empty apart from the owner's profile (test data deleted 2026-12-07); the printer Delete button itself is still untested in the UI.
-- **The browser pane is signed out** (Claude signed it out by mistake on 2026-12-05). Manager flows need the owner to sign in there again, or to test on the phone.
+## Where we left off (2026-12-09)
+- **Live:** Phase 1 (blocks 1–7) deployed to https://itech-3d-printing-lab.vercel.app on 2026-12-06 by merging PR https://github.com/orion-strayer/itech-3d-printing-lab/pull/1 into `main`. Start new work on a new branch from `main`.
+- **Unpushed docs:** local branch `phase1-backup` = `main` + doc-only commits (test data cleanup, this note). Fold them into the next branch (branch from `phase1-backup`, or cherry-pick) so they reach `main`.
+- **Database:** all three migrations are applied to the live database. Test data was deleted 2026-12-07; the live database held only the owner's profile.
+- **Real data starts now (2026-12-09):** the owner is in the lab adding the printers (6 in use, 4 of them with problems; a 7th, mostly disassembled, may be skipped or added as Maintenance/archived) and logging a real troubleshooting session on one printer from their phone. **This data must be kept for the foreseeable future.** From here on, never delete or edit real printers, issues, entries or reports to test something; use a "TEST printer" and delete only that.
+- **Backup is now urgent.** The free Supabase plan has no downloadable backups and this project is the only copy. The owner declined the weekly backup on 2026-12-07 ("Not now") while the database was empty; raise it again first thing. Stopgap if they still want to wait: a one-off local dump to a gitignored folder (`npx supabase db dump --data-only --linked` plus the `media` and `report-photos` buckets via `npx supabase storage cp -r ss:///<bucket> <dir> --experimental --linked`; check the exact flags with `--help` first).
+- **Storage budget:** free plan = 1 GB storage, 500 MB database. Videos up to 50 MB each fill 1 GB fast; if real use shows lots of video, consider a lower cap or a warning.
+- **Quick-log timing:** the owner's first phone test took 23 s (issues were at the bottom of the printer page; since fixed: open issues come first). Re-time it during real use; target under 15 s.
+- **Diagnosis assistant (Phase 2) estimate, given to the owner 2026-12-09:** about 2–4 hours of Claude's work (Edge Function with the OpenAI-compatible client, web search step, prompt from the printer's log, result card with "Save to log", daily limit, `test:db` checks) plus about 20–30 min of the owner's time: check SAIA/Blablador terms, put the SAIA key (and Blablador as backup) into Supabase Edge Function secrets, sign up for a free search API key, approve one small migration (help links table, rate limit). No SAIA or search keys are in `app/.env.local` yet. Real log data makes the assistant more useful, so logging first is the right order.
+- **Next, in order:** backup (or stopgap dump) → help the owner with the real printers and log (answer questions, fix friction they report) → legacy import → QR sheet → Phase 2.
+- **The browser pane is signed out** (Claude signed it out by mistake on 2026-12-05). Manager flows need the owner to sign in there again, or to test on the phone. Never enter passwords.
 - **Notes for the next session:**
   - Agents running `npx supabase db push --remote` must add `--yes`, and only after the owner approves the migration; run `npm run test:db` first.
   - The report form must label the name field "Your name (optional, shown to everyone)": reports are public.
   - Embedding `profiles(name)` in entry queries works for visitors who aren't signed in (the name comes back null), so one query serves both.
-
-## Remote Control day plan
-One long session the owner steers from their phone (Claude mobile app / claude.ai/code). The schema, policies and storage buckets are already live, so no migration is expected today; if one turns up, stop and ask.
-
-**Before the owner leaves the PC (about 10 minutes, PC only):**
-- [x] Windows: Settings → System → Power → when plugged in, sleep **Never** for today. Charger in, lid open. (The app keeps the PC awake only while Claude is working, not while it waits for an answer; a sleeping PC drops Remote Control.)
-- [x] Sign in once at `http://localhost:5173` in the browser pane. This proves the secret, redirect URLs and test user, and leaves a signed-in session in the pane for Claude's manager tests.
-- [x] Make the owner manager (Supabase SQL editor, works from a phone too): `update public.profiles set role = 'manager' where email = '<owner's Google email>';`
-- [x] Approve pushing `phase1-troubleshooting-log` and opening a **draft** PR, so every push gets a Vercel preview link to test on the phone. Previews write to the real database: only touch "TEST printer".
-
-**Blocks, in order.** Each block: build, lint, build, check in the pane at 375 px and laptop width, commit, push, then post the preview link and a 2-minute phone test list. The owner answers when convenient; Claude goes on with the next block meanwhile unless the answer is needed first.
-1. [x] Commit sign-in. Users page for managers: list people, promote/demote via `set_user_role` (`list_users()` for emails). Menu link "Users" for managers.
-2. [x] Printers list (status word + colour) and printer page; managers add/edit/archive. Create "TEST printer".
-3. [x] Issues: open an issue, timeline of Note/Tried/Result/Fix entries, resolve with a one-line summary, reopen. Quick-log path from the printer page, timed on a phone (target under 15 s).
-4. [x] Photos and videos on entries: shrink images in the browser, reject videos over 50 MB, `media/<issue_id>/<file>`.
-5. [x] Reports: "Report a problem" form on the printer page (name field "Your name (optional, shown to everyone)", up to 3 photos); manager inbox to accept into an issue or dismiss. Feedback button on every page + manager inbox. (The manager side of the inbox isn't clicked through in the pane yet: Claude signed the pane out by mistake. Accept from the printer page and dismiss were tested before that.)
-6. [x] Search page (`search_issues`), Realtime invalidation, refetch on focus.
-7. [x] Installable app (vite-plugin-pwa, manifest, icons).
-- Stretch, or the next day: weekly backup workflow (needs the owner to add a GitHub secret), then the legacy import, then the QR sheet.
-
-**Owner check-ins (all doable from the phone):** phone test of each preview; answers to questions as they come up; approval for anything outside the plan. At the end of the day: delete "TEST printer" data, update this file and `done.md`, and leave the draft PR open (no merge without the owner).
+  - The printer Delete button is still untested in the UI; don't test it on a real printer.
+  - Self-demotion is blocked (`set_user_role`); the owner asked why. Relaxing it to "allowed if another manager exists" was offered, not requested.
 
 ## Phase 1: Troubleshooting log (replaces the legacy app)
 - [x] Auth: Google sign-in; `profiles` with role `manager` | `user`; managers promote others in the app.

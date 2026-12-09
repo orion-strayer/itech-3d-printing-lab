@@ -3,6 +3,7 @@
 Newest first. One line per item, with the date.
 
 ## Phase 1: Troubleshooting log (in progress)
+- 2026-12-05 to 2026-12-07: Remote Control day plan finished: blocks 1–7 built and checked on previews, owner phone-tested each, deployed via PR #1, test data deleted. (The day-plan checklist was removed from `todo.md`.)
 - 2026-12-07: Deleted all test data from the live database and storage: TEST printer, its 4 issues, 7 entries, 7 reports and 6 files (photos and videos). Only the owner's profile remains.
 - 2026-12-06: New logo: filament spool in black dots, traced from the owner's image into SVG circles (`design/logo/`). Header and browser tab use `assets/icons/logo.svg` (follows light/dark mode); app icons regenerated on white from `assets/icons/icon.svg`.
 - 2026-12-06: Installable app (`vite-plugin-pwa` in `app/vite.config.ts`): manifest ("3D Lab", standalone, portrait), PNG icons made from the logo by `npm run icons` (`app/pwa-assets.config.ts` → `assets/icons/`), service worker that caches only the app itself (data always comes from Supabase). New versions show "A new version of the app is ready · Reload" instead of reloading by themselves (`components/UpdatePrompt.tsx`). "Put the lab on your home screen" card on Home (can be hidden) and More, with an Install button on Android/Chrome and Share → Add to Home Screen on iPhone (`components/InstallCard.tsx`). Checked on a production build: worker active, app opens with the server stopped, update banner reloads into the new version.
