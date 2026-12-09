@@ -40,6 +40,15 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 - [ ] QR sticker for each printer linking to its page (printable sheet).
 - [ ] Done when: used on a phone over eduroam for a week.
 
+## From the owner's feedback (2026-12-09, first real session)
+Sent from an issue page while logging the first real issue. Marked done in the inbox once copied here.
+- [ ] **Link Tried and Result:** a Result belongs to a Tried. Idea: one form with two side-by-side text fields (Tried | Result) saved as a pair.
+- [ ] **Timeline view of the issue:** observations, tries and fixes organised as a timeline. Entries are already listed newest first; ask the owner what's missing (a visual timeline? Tried→Result pairs? oldest first?).
+- [ ] **List formatting in entry text:** Tried (and probably all entry kinds) should support lists and sub-lists. Likely: render a small markdown subset (`-` bullets, indented sub-bullets) when showing entries.
+- [ ] **Feedback form: Enter sends, Shift+Enter makes a new line.** (Think about phones: Enter on a phone keyboard usually means new line.)
+- [ ] **Feedback form for non-managers: "Send anonymously" option, off by default.** Then `created_by` stays empty.
+- [ ] **Ambitious, much later:** clickable, explorable 3D model of each printer (mark where a problem is).
+
 ## Phase 2: Diagnosis assistant
 - [ ] Provider-neutral, OpenAI-compatible client in a Supabase Edge Function. Open SAIA first, Blablador as backup; base URL, key and model come from secrets/config, not code.
 - [ ] Before building: check SAIA/Blablador terms allow use in a shared lab tool, that calls work from the Edge Function, and the rate limits.
