@@ -1,0 +1,95 @@
+# Weekly encrypted backup of the only Supabase project (free plan has no downloadable backups).
+# Dumps roles, schema and data, downloads every Storage file, encrypts it all with
+# BACKUP_PASSPHRASE and attaches it to a GitHub release tagged backup-<date>. Keeps the newest 12.
+# How to restore: context/workflow.md → Backup and restore.
+name: Weekly backup
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # create and prune the backup releases
+
+concurrency: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Session pooler: GitHub runners have no IPv6, which the direct connection needs.
+      PGHOST: aws-1-eu-west-1.pooler.supabase.com
+      PGPORT: '5432'
+      PGUSER: postgres.ddbbsoxnvhfkzjglggxa
+      PGDATABASE: postgres
+      PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      PROJECT_URL: https://ddbbsoxnvhfkzjglggxa.supabase.co
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check secrets
+        run: |
+          [ -n "$PGPASSWORD" ] || { echo "::error::Secret SUPABASE_DB_PASSWORD is missing"; exit 1; }
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::Secret BACKUP_PASSPHRASE is missing"; exit 1; }
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+
+      - name: Dump database
+        run: |
+          ENCODED=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["PGPASSWORD"], safe=""))')
+          echo "::add-mask::$ENCODED"
+          DB_URL="postgresql://$PGUSER:$ENCODED@$PGHOST:$PGPORT/$PGDATABASE"
+          mkdir -p backup/db
+          supabase db dump --remote="$DB_URL" --role-only -f backup/db/roles.sql
+          supabase db dump --remote="$DB_URL" -f backup/db/schema.sql
+          supabase db dump --remote="$DB_URL" --data-only --use-copy -f backup/db/data.sql
+          ls -l backup/db
+
+      - name: Download Storage files
+        run: |
+          psql -v ON_ERROR_STOP=1 -At -F $'\t' \
+            -c "select bucket_id, name from storage.objects order by bucket_id, name" > objects.tsv
+          python3 - <<'EOF'
+          import os, urllib.parse, urllib.request
+          base = os.environ["PROJECT_URL"] + "/storage/v1/object/public/"
+          count = size = 0
+          for line in open("objects.tsv", encoding="utf-8"):
+              bucket, name = line.rstrip("\n").split("\t", 1)
+              url = base + urllib.parse.quote(bucket, safe="") + "/" + urllib.parse.quote(name, safe="/")
+              dest = os.path.join("backup", "storage", bucket, *name.split("/"))
+              os.makedirs(os.path.dirname(dest), exist_ok=True)
+              with urllib.request.urlopen(url, timeout=120) as r, open(dest, "wb") as f:
+                  while chunk := r.read(1 << 20):
+                      f.write(chunk)
+              count += 1
+              size += os.path.getsize(dest)
+          print(f"Downloaded {count} files, {size / 1e6:.1f} MB")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as s:
+              s.write(f"Storage: {count} files, {size / 1e6:.1f} MB\n\n")
+          EOF
+
+      - name: Encrypt
+        run: |
+          NAME="lab-backup-$(date -u +%Y-%m-%d-%H%M)"
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          tar -czf - backup | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+            --passphrase-fd 3 -o "$NAME.tar.gz.gpg" 3<<<"$BACKUP_PASSPHRASE"
+          ls -l "$NAME.tar.gz.gpg"
+          echo "Encrypted backup: $(du -h "$NAME.tar.gz.gpg" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload as release
+        run: |
+          gh release create "$NAME" "$NAME.tar.gz.gpg" --target "$GITHUB_SHA" --latest=false \
+            --title "Backup $NAME" \
+            --notes "Encrypted database and Storage backup. Restore: context/workflow.md → Backup and restore."
+
+      - name: Keep the newest 12 backups
+        run: |
+          gh release list --limit 200 --json tagName --jq '.[].tagName' \
+            | grep '^lab-backup-' | sort -r | tail -n +13 \
+            | xargs -r -I{} gh release delete {} --yes --cleanup-tag

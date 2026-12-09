@@ -41,5 +41,17 @@ There is **one** Supabase project, shared by local development, Vercel previews 
 3. **Vercel:** New Project → import the GitHub repo → Root Directory `app` (framework Vite is detected). Environment variables (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `CRON_SECRET` (any long random string).
 4. Open the deployed site: Home should show "Database: connected".
 
+## Backup and restore
+`.github/workflows/backup.yml` runs every Monday (and by hand: Actions → Weekly backup → Run workflow). It dumps roles, schema and data (including sign-ins and Storage metadata), downloads every Storage file through its public URL, encrypts the lot and attaches it to a GitHub release named `lab-backup-<date>`. It keeps the newest 12. GitHub emails the owner if a run fails.
+
+Secrets (GitHub → Settings → Secrets and variables → Actions):
+- `SUPABASE_DB_PASSWORD`: the database password (Supabase → Project Settings → Database; reset it there if lost: nothing else in the app uses it).
+- `BACKUP_PASSPHRASE`: a long passphrase. Keep a copy outside GitHub (e.g. a password manager): without it the backups can't be opened.
+
+Restore (into an empty project, or after checking with the owner):
+1. Download the release file, then `gpg -d lab-backup-<date>.tar.gz.gpg | tar xz` (asks for the passphrase).
+2. `psql "<connection string>" -f backup/db/roles.sql`, then `schema.sql`, then `data.sql`, as in Supabase's guide "Backup and restore using the CLI".
+3. Upload `backup/storage/<bucket>/` back to each bucket with the same paths (entries store bucket + path).
+
 ## Secrets
 Never commit keys. Local values live in `app/.env.local`; hosted values in Vercel and Supabase settings. The assistant's API keys (Phase 2) go in Supabase Edge Function secrets, never in `VITE_` variables (those are visible in the browser).
