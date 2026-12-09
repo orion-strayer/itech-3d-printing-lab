@@ -21,19 +21,14 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 - [ ] QR sticker for each printer linking to its page (printable sheet).
 - [ ] Done when: used on a phone over eduroam for a week.
 
-## From the owner's feedback (2026-12-09, first real session)
-Sent from an issue page while logging the first real issue. Marked done in the inbox once copied here.
-- [ ] **Link Tried and Result:** a Result belongs to a Tried. Idea: one form with two side-by-side text fields (Tried | Result) saved as a pair.
-- [ ] **Timeline view of the issue:** observations, tries and fixes organised as a timeline. Entries are already listed newest first; ask the owner what's missing (a visual timeline? Tried→Result pairs? oldest first?).
-- [ ] **List formatting in entry text:** Tried (and probably all entry kinds) should support lists and sub-lists. Likely: render a small markdown subset (`-` bullets, indented sub-bullets) when showing entries.
-- [ ] **Feedback form: Enter sends, Shift+Enter makes a new line.** (Think about phones: Enter on a phone keyboard usually means new line.)
-- [ ] **Feedback form for non-managers: "Send anonymously" option, off by default.** Then `created_by` stays empty.
-- [ ] **Plan / next steps on an issue:** a list of what to try next, added by a person or (Phase 2) the assistant.
-- [ ] **Possible diagnoses on an issue:** candidate causes, each linked to the observations, tries and fixes that support or rule it out. Fits with the assistant's "likely causes with evidence".
-- [ ] **Edit an entry's date:** for things logged after the fact. (Entries can't be edited at all yet; check what "edit" should cover.)
-- [ ] **Paste an image from the clipboard** into an entry or report (paste event on the form, plus a "Paste" button where the browser allows it).
-- [ ] **Feedback shows the page it was sent from, and the sender can change it:** the page is already saved (`feedback.page_url`); show it in the form as a tappable chip ("About: <page name>") to pick another page, and show it in the inbox as a link.
-- [ ] **Ambitious, much later:** clickable, explorable 3D model of each printer (mark where a problem is).
+### Log improvements (from the first real session)
+- [ ] **Printer details:** nozzles with size and per-nozzle status (multi-tool printers like the XL), one photo per printer, location hidden (the lab is one room). *(owner in chat, 2026-12-09)* Built on local branch `phase1-printer-details`, on hold: needs its migration approved and applied before the deploy (see `log.md`).
+- [ ] **Link Tried and Result:** a Result belongs to a Tried. Idea: one form with two side-by-side text fields (Tried | Result) saved as a pair. *(app feedback, 2026-12-09)*
+- [ ] **Timeline view of the issue:** observations, tries and fixes organised as a timeline. Entries are already listed newest first; ask the owner what's missing (a visual timeline? Tried→Result pairs? oldest first?). *(app feedback, 2026-12-09)*
+- [ ] **Plan / next steps on an issue:** a list of what to try next, added by a person or (Phase 2) the assistant. *(app feedback, 2026-12-09)*
+- [ ] **Edit an entry's date:** for things logged after the fact. Entries can't be edited at all yet; check what "edit" should cover. *(app feedback, 2026-12-09)*
+- [ ] **List formatting in entry text:** lists and sub-lists, at least in Tried. Likely: render a small markdown subset (`-` bullets, indented sub-bullets). *(app feedback, 2026-12-09)*
+- [ ] **Paste an image from the clipboard** into an entry or report (paste event on the form, plus a "Paste" button where the browser allows it). *(app feedback, 2026-12-09)*
 
 ## Phase 2: Diagnosis assistant
 - [ ] Provider-neutral, OpenAI-compatible client in a Supabase Edge Function. Open SAIA first, Blablador as backup; base URL, key and model come from secrets/config, not code.
@@ -43,6 +38,7 @@ Sent from an issue page while logging the first real issue. Marked done in the i
 - [ ] Output: likely causes (with evidence from the log), checks in order, fixes, links. Check every link loads before showing it.
 - [ ] "Save to log" adds the answer as an `ai` entry; managers only; daily request limit; friendly "busy" message on rate limits.
 - [ ] Curated help-links table (model, symptom tags, URL, notes).
+- [ ] **Possible diagnoses on an issue:** candidate causes, each linked to the observations, tries and fixes that support or rule it out; added by people or by the assistant (its "likely causes with evidence"). *(app feedback, 2026-12-09)*
 
 ## Phase 3: Booking calendar
 - [ ] Day/week views across printers; database constraint blocks overlapping bookings.
@@ -64,11 +60,19 @@ Sent from an issue page while logging the first real issue. Marked done in the i
 
 ## Phase 7: Polish
 - [ ] Dark mode review, accessibility pass.
-- [ ] **Feedback rework (owner asked 2026-12-09):** the owner now uses the Feedback button to jot down todo items for the web app, so the inbox will hold their own notes.
-  - Dropdown on the feedback form: Website / Printing lab / Other (exact options still to decide with the owner); the inbox filters by it. Needs a `category` column on `feedback`.
-  - Inbox separates managers' feedback (notes to self, a todo list) from lab users' feedback. No migration needed for this part: `feedback.created_by` joined to `profiles.role` tells them apart.
+- [ ] **Feedback rework:** the owner uses the Feedback button to jot down todo items for the web app, so the inbox also holds managers' own notes.
+  - Category dropdown on the form: Website / Printing lab / Other (exact options still to decide); the inbox filters by it. Needs a `category` column on `feedback`. *(owner in chat, 2026-12-09)*
+  - Inbox separates managers' feedback (notes to self, a todo list) from lab users' feedback. No migration needed: `feedback.created_by` joined to `profiles.role` tells them apart. *(owner in chat, 2026-12-09)*
+  - Show the page it was sent from as a tappable chip ("About: <page name>") so the sender can pick another page; show it in the inbox as a link. The page is already saved in `feedback.page_url`. *(app feedback, 2026-12-09)*
+  - Enter sends, Shift+Enter makes a new line. Think about phones: Enter on a phone keyboard usually means new line. *(app feedback, 2026-12-09)*
+  - "Send anonymously" option for non-managers, off by default; then `created_by` stays empty. *(app feedback, 2026-12-09)*
 - [ ] Move media to Cloudflare R2 if Supabase's 1 GB storage gets tight.
 - [ ] Google's own sign-in button (Google Identity Services + `supabase.auth.signInWithIdToken`) on the live site and localhost, so Google's screen names our site instead of `ddbbsoxnvhfkzjglggxa.supabase.co`. Load Google's script only when someone taps Sign in. Owner adds `http://localhost`, `http://localhost:5173` and `https://itech-3d-printing-lab.vercel.app` to the OAuth client's Authorized JavaScript origins. Vercel previews keep the current redirect sign-in (their addresses change per deploy). Afterwards brand verification can show the app name. (A Supabase custom domain would also fix it but is paid.)
+
+## Phase 8: Dream
+Big ideas with no date. Revisit when Phases 1–7 are done.
+- [ ] Clickable, explorable 3D model of each printer; mark where a problem is. *(app feedback, 2026-12-09)*
+- [ ] Map of the lab with each printer marked on it. *(owner in chat, 2026-12-09)*
 
 ## Open questions for the owner
 - Printer models in the lab (decides the assistant's trusted help sites)?
