@@ -27,11 +27,11 @@ There is **one** Supabase project, shared by local development, Vercel previews 
 - Anything done on a Vercel preview link writes to the real database.
 
 ## How an agent works on this repo
-1. Read `CLAUDE.md`, then take the first unticked item in `context/todo.md`.
+1. Read `CLAUDE.md` and the newest section of `context/log.md`, then take the first unticked item in `context/todo.md`.
 2. Work on a branch named after the item, e.g. `phase1-printers`.
 3. Database changes go in a new migration file. Never edit a migration that has already been pushed.
 4. Run lint and build before finishing. Check the change in the browser at phone width (375 px) and laptop width.
-5. Update `todo.md` and `done.md`; add to `decisions.md` if you chose between options.
+5. Update `todo.md` and `done.md`; add to `decisions.md` if you chose between options; note the state for the next session in `log.md`.
 6. Commit; push and open a pull request only when the owner asks. Vercel posts a preview link on each PR to test on a phone.
 7. Feedback from the in-app button: read the `feedback` table and turn useful items into `todo.md` entries.
 

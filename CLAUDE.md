@@ -8,6 +8,7 @@ Web app for a university 3D printing lab. Main job: a troubleshooting log of pri
 - `legacy/` is the old local prototype; `data/` holds its real lab data. Never delete or commit `data/`.
 
 Read before working:
+- `context/log.md`: where we left off; read the newest section first. Add a dated section at the end of each session.
 - `context/todo.md`: what to do next. Move finished items to `context/done.md`.
 - `context/workflow.md`: commands and how to work.
 - `context/architecture.md`, `context/data_model.md`, `context/navigation.md`, `context/graphic_design.md`: read when touching those areas.
