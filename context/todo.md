@@ -22,11 +22,11 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 ### Log improvements (from the first real session)
 - [ ] **Printer details:** nozzles with size and per-nozzle status (multi-tool printers like the XL), one photo per printer, location hidden (the lab is one room). *(owner in chat, 2026-12-09)* Built on local branch `phase1-printer-details`, on hold: needs its migration approved and applied before the deploy (see `log.md`).
 - [ ] **Link Tried and Result:** a Result belongs to a Tried. Idea: one form with two side-by-side text fields (Tried | Result) saved as a pair. *(app feedback, 2026-12-09)*
-- [ ] **Timeline view of the issue:** observations, tries and fixes organised as a timeline. Entries are already listed newest first; ask the owner what's missing (a visual timeline? Tried→Result pairs? oldest first?). *(app feedback, 2026-12-09)*
+- [ ] **Timeline view of the issue:** observations, tries and fixes organised as a timeline. Owner chose a visual line with dates: entries grouped under day headings, a coloured dot per kind. *(app feedback, 2026-12-09)* Built 2026-12-09 on branch `phase1-log-improvements`; owner to test on the PR preview.
 - [ ] **Plan / next steps on an issue:** a list of what to try next, added by a person or (Phase 2) the assistant. *(app feedback, 2026-12-09)*
-- [ ] **Edit an entry's date:** for things logged after the fact. Entries can't be edited at all yet; check what "edit" should cover. *(app feedback, 2026-12-09)*
-- [ ] **List formatting in entry text:** lists and sub-lists, at least in Tried. Likely: render a small markdown subset (`-` bullets, indented sub-bullets). *(app feedback, 2026-12-09)*
-- [ ] **Paste an image from the clipboard** into an entry or report (paste event on the form, plus a "Paste" button where the browser allows it). *(app feedback, 2026-12-09)*
+- [ ] **Edit an entry's date:** for things logged after the fact. Entries can't be edited at all yet; check what "edit" should cover. *(app feedback, 2026-12-09)* Built 2026-12-09 on branch `phase1-log-improvements`; owner to test on the PR preview.
+- [ ] **List formatting in entry text:** lists and sub-lists, at least in Tried. Likely: render a small markdown subset (`-` bullets, indented sub-bullets). *(app feedback, 2026-12-09)* Built 2026-12-09 on branch `phase1-log-improvements`; owner to test on the PR preview.
+- [ ] **Paste an image from the clipboard** into an entry or report (paste event on the form, plus a "Paste" button where the browser allows it). *(app feedback, 2026-12-09)* Built 2026-12-09 on branch `phase1-log-improvements`; owner to test on the PR preview.
 
 ## Phase 2: Diagnosis assistant
 - [ ] Provider-neutral, OpenAI-compatible client in a Supabase Edge Function. Open SAIA first, Blablador as backup; base URL, key and model come from secrets/config, not code.

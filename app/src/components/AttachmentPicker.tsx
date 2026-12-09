@@ -1,6 +1,6 @@
 import { ActionIcon, Alert, Box, Button, FileButton, Group, Loader, SimpleGrid, Text } from '@mantine/core'
-import { IconCamera, IconPlayerPlay, IconX } from '@tabler/icons-react'
-import { useEffect, useState } from 'react'
+import { IconCamera, IconClipboard, IconPlayerPlay, IconX } from '@tabler/icons-react'
+import { useEffect, useRef, useState } from 'react'
 import { rejectReason, shrinkImage, type PickRules } from '../lib/media'
 
 type Props = PickRules & {
@@ -13,7 +13,11 @@ type Props = PickRules & {
   onPreparingChange?: (preparing: boolean) => void
 }
 
-/** Pick photos (shrunk in the browser) and, if allowed, videos; shows removable previews. */
+/**
+ * Pick photos (shrunk in the browser) and, if allowed, videos; shows removable previews.
+ * Images pasted anywhere in the surrounding form are added too, and a Paste button reads the
+ * clipboard where the browser allows it.
+ */
 export function AttachmentPicker({ files, onChange, maxFiles, label = 'Add photo or video', disabled, onPreparingChange, ...rules }: Props) {
   const [preparing, setPreparing] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
@@ -40,8 +44,44 @@ export function AttachmentPicker({ files, onChange, maxFiles, label = 'Add photo
 
   const accept = rules.videos ? 'image/*,video/*' : 'image/*'
 
+  // Paste anywhere in the form (e.g. into the text field). The ref keeps the listener on the latest `pick`.
+  const boxRef = useRef<HTMLDivElement>(null)
+  const pickRef = useRef(pick)
+  useEffect(() => {
+    pickRef.current = pick
+  })
+  useEffect(() => {
+    const form = boxRef.current?.closest('form')
+    if (!form) return
+    const onPaste = (event: ClipboardEvent) => {
+      const pasted = [...(event.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/'))
+      if (!pasted.length) return
+      event.preventDefault()
+      void pickRef.current(pasted)
+    }
+    form.addEventListener('paste', onPaste)
+    return () => form.removeEventListener('paste', onPaste)
+  }, [])
+
+  const canReadClipboard = typeof navigator !== 'undefined' && typeof navigator.clipboard?.read === 'function'
+  const pasteFromClipboard = async () => {
+    try {
+      const pasted: File[] = []
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find((t) => t.startsWith('image/'))
+        if (!type) continue
+        const blob = await item.getType(type)
+        pasted.push(new File([blob], `pasted-${Date.now()}.${type.split('/')[1]}`, { type }))
+      }
+      if (pasted.length) await pick(pasted)
+      else setErrors(['There’s no image on the clipboard.'])
+    } catch {
+      setErrors(['Couldn’t read the clipboard. Long-press the text field and choose Paste instead.'])
+    }
+  }
+
   return (
-    <Box>
+    <Box ref={boxRef}>
       {files.length > 0 && (
         <SimpleGrid cols={{ base: 3, sm: 4 }} spacing="xs" mb="xs">
           {files.map((file, i) => (
@@ -68,6 +108,17 @@ export function AttachmentPicker({ files, onChange, maxFiles, label = 'Add photo
             </Button>
           )}
         </FileButton>
+        {canReadClipboard && (
+          <Button
+            variant="default"
+            h={44}
+            leftSection={<IconClipboard size={18} stroke={1.6} />}
+            disabled={disabled || preparing || files.length >= maxFiles}
+            onClick={() => void pasteFromClipboard()}
+          >
+            Paste
+          </Button>
+        )}
         {rules.videos && (
           <Text size="xs" c="dimmed">
             Videos up to {rules.maxBytes / (1024 * 1024)} MB
