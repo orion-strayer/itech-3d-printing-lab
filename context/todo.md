@@ -29,13 +29,13 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 - [ ] **Paste an image from the clipboard** into an entry or report (paste event on the form, plus a "Paste" button where the browser allows it). *(app feedback, 2026-12-09)* Built 2026-12-09 on branch `phase1-log-improvements`; owner to test on the PR preview.
 
 ## Phase 2: Diagnosis assistant
-- [ ] Provider-neutral, OpenAI-compatible client in a Supabase Edge Function. Open SAIA first, Blablador as backup; base URL, key and model come from secrets/config, not code.
-- [ ] Before building: check SAIA/Blablador terms allow use in a shared lab tool, that calls work from the Edge Function, and the rate limits.
-- [ ] Web search API: pick a free one (candidates: Tavily, Brave Search API, Google Programmable Search; check current free tiers and terms). The function searches, then passes the results to the model.
-- [ ] Prompt with the printer's full history, resolved issues on same-model printers and matching help links; photos only if the model supports images.
-- [ ] Output: likely causes (with evidence from the log), checks in order, fixes, links. Check every link loads before showing it.
-- [ ] "Save to log" adds the answer as an `ai` entry; managers only; daily request limit; friendly "busy" message on rate limits.
-- [ ] Curated help-links table (model, symptom tags, URL, notes).
+- [ ] Provider-neutral, OpenAI-compatible client in a Supabase Edge Function. Open SAIA first, Blablador as backup; base URL, key and model come from secrets/config, not code. Built 2026-12-09 on branch `phase2-assistant`. `supabase/functions/diagnose`; SAIA model is a guess (`llama-3.3-70b-instruct`), set `SAIA_MODEL` if the first call names other models.
+- [ ] Check SAIA/Blablador terms allow use in a shared lab tool, and the rate limits (owner). That calls work from the Edge Function is checked on first use.
+- [ ] Web search API: pick a free one (candidates: Tavily, Brave Search API, Google Programmable Search; check current free tiers and terms). The function searches, then passes the results to the model. Tavily chosen (owner has a key; `TAVILY_API_KEY` in Supabase secrets).
+- [ ] Prompt with the printer's full history, resolved issues on same-model printers and matching help links; photos only if the model supports images. Built 2026-12-09 on branch `phase2-assistant`. Photos not sent yet.
+- [ ] Output: likely causes (with evidence from the log), checks in order, fixes, links. Check every link loads before showing it. Built 2026-12-09 on branch `phase2-assistant`. Links limited to the search results and help links given to the model.
+- [ ] "Save to log" adds the answer as an `ai` entry; managers only; daily request limit; friendly "busy" message on rate limits. Built 2026-12-09 on branch `phase2-assistant`.
+- [ ] Curated help-links table (model, symptom tags, URL, notes). Built 2026-12-09 on branch `phase2-assistant`. Table only: no page to add links yet (add one, or managers add rows in Supabase).
 - [ ] **Possible diagnoses on an issue:** candidate causes, each linked to the observations, tries and fixes that support or rule it out; added by people or by the assistant (its "likely causes with evidence"). *(app feedback, 2026-12-09)*
 
 ## Phase 3: Booking calendar

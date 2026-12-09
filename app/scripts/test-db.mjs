@@ -83,6 +83,19 @@ await as('authenticated', M, `select * from public.search_issues('BUZZ')`, rows(
 await as('authenticated', M, `select * from public.list_users()`, rows(2))
 await as('authenticated', M, `update public.printers set status = 'down' where id = '${printerId}' returning id`, rows(1))
 
+// Assistant: help links and the daily limit
+await as('authenticated', M, `insert into public.help_links (model, tags, url, title) values ('Ender 3 V3 SE', '{extruder,clicking}', 'https://example.com/fix', 'Extruder clicking') returning id`, ok)
+await as('authenticated', M, `insert into public.help_links (url) values ('javascript:alert(1)')`, denied)
+await as('authenticated', U, `insert into public.help_links (url) values ('https://example.com')`, denied)
+await as('anon', null, `select * from public.help_links`, rows(1))
+await as('authenticated', M, `select public.assistant_take_quota('${issueId}') as left`, (o) => o.ok && o.rows[0].left === 39)
+await as('authenticated', U, `select public.assistant_take_quota('${issueId}')`, denied)
+await as('anon', null, `select public.assistant_take_quota('${issueId}')`, denied)
+await as('authenticated', M, `select * from public.assistant_requests`, denied)
+await as('authenticated', M, `insert into public.assistant_requests (user_id) values ('${M}')`, denied)
+await db.exec(`insert into public.assistant_requests (user_id) select '${M}' from generate_series(1, 39)`)
+await as('authenticated', M, `select public.assistant_take_quota('${issueId}')`, (o) => !o.ok && /limit reached/.test(o.error))
+
 // Anonymous visitor
 await as('anon', null, `select * from public.printers`, rows(1))
 await as('anon', null, `select * from public.entries`, rows(1))

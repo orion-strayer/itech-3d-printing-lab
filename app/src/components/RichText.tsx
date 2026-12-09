@@ -1,10 +1,11 @@
-import { List, Text } from '@mantine/core'
+import { Anchor, List, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 
 /**
  * Entry text with simple lists: lines starting with "- ", "* " or "1. " become list items,
  * and indenting (2 spaces or a tab per level) makes sub-lists. Everything else stays plain text
- * with its line breaks. No other markdown, so nothing anyone types can turn into HTML.
+ * with its line breaks. Web addresses become links. No other markdown, so nothing anyone types can
+ * turn into HTML.
  */
 export function RichText({ text }: { text: string }) {
   return <>{renderBlocks(parse(text))}</>
@@ -45,7 +46,7 @@ function renderBlocks(blocks: Block[]) {
   return blocks.map((block, i) =>
     block.kind === 'text' ? (
       <Text key={i} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-        {block.text}
+        {linkify(block.text)}
       </Text>
     ) : (
       <ListLevel key={i} items={block.items} depth={block.items[0]?.depth ?? 0} />
@@ -70,10 +71,25 @@ function ListLevel({ items, depth }: { items: Line[]; depth: number }): ReactNod
     >
       {groups.map((g, i) => (
         <List.Item key={i}>
-          {g.item.text}
+          {linkify(g.item.text)}
           {g.children.length > 0 && <ListLevel items={g.children} depth={Math.min(...g.children.map((c) => c.depth))} />}
         </List.Item>
       ))}
     </List>
+  )
+}
+
+const URL_RE = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/g
+
+/** Turns http(s) addresses in plain text into links that open in a new tab. */
+function linkify(text: string): ReactNode[] {
+  return text.split(URL_RE).map((part, i) =>
+    i % 2 === 1 ? (
+      <Anchor key={i} href={part} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: 'anywhere' }}>
+        {part}
+      </Anchor>
+    ) : (
+      part
+    ),
   )
 }
