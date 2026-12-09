@@ -5,6 +5,7 @@
 //   SAIA_API_KEY (required), TAVILY_API_KEY (optional: no web search without it),
 //   BLABLADOR_API_KEY (optional backup provider).
 // Config (optional secrets, defaults below): SAIA_BASE_URL, SAIA_MODEL, BLABLADOR_BASE_URL, BLABLADOR_MODEL.
+// SAIA_MODEL may list several models, comma-separated: each is tried in turn until one answers.
 //
 // Access: the daily-limit RPC runs with the caller's token, so only managers get past it.
 // Deployed with --no-verify-jwt because the RPC itself checks the token.
@@ -25,12 +26,19 @@ function providers(): Provider[] {
   const list: Provider[] = []
   const saia = Deno.env.get('SAIA_API_KEY')
   if (saia) {
-    list.push({
-      name: 'SAIA',
-      baseUrl: Deno.env.get('SAIA_BASE_URL') ?? 'https://chat-ai.academiccloud.de/v1',
-      key: saia,
-      model: Deno.env.get('SAIA_MODEL') ?? 'llama-3.3-70b-instruct',
-    })
+    // Models this key could use on 2026-12-09 (from SAIA's /models), best first.
+    const models = (Deno.env.get('SAIA_MODEL') ?? 'qwen3.5-397b-a17b,mistral-large-4-1t-a52b,meta-llama-3.1-8b-instruct')
+      .split(',')
+      .map((m) => m.trim())
+      .filter(Boolean)
+    for (const model of models) {
+      list.push({
+        name: 'SAIA',
+        baseUrl: Deno.env.get('SAIA_BASE_URL') ?? 'https://chat-ai.academiccloud.de/v1',
+        key: saia,
+        model,
+      })
+    }
   }
   const blablador = Deno.env.get('BLABLADOR_API_KEY')
   if (blablador) {
@@ -130,7 +138,9 @@ type Result = {
 }
 
 /** Pulls the JSON object out of the model's answer (models sometimes wrap it in prose or ``` fences). */
-function parseResult(text: string): Result | null {
+function parseResult(answer: string): Result | null {
+  // Reasoning models may think aloud first, in <think> tags.
+  const text = answer.replace(/<think>[\s\S]*?<\/think>/g, '')
   const start = text.indexOf('{')
   const end = text.lastIndexOf('}')
   if (start < 0 || end <= start) return null
@@ -255,7 +265,7 @@ ${sources.map((s, i) => `[${i + 1}] ${s.title} — ${s.url}\n${s.content}`).join
   for (const p of providers()) {
     try {
       text = await chat(p, SYSTEM, prompt)
-      used = p.name
+      used = `${p.name} (${p.model})`
       break
     } catch (e) {
       lastError = (e as Error).message
