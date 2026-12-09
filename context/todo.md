@@ -34,7 +34,7 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 - [x] Installable on phones (vite-plugin-pwa, manifest, icons).
 - [x] `/privacy` page: what's stored, who sees it, how to get it deleted (EU users, so GDPR applies).
 - [ ] Publish the Google app (owner, later): Branding needs homepage `https://itech-3d-printing-lab.vercel.app` and privacy link `https://itech-3d-printing-lab.vercel.app/privacy`. Until then it stays in Testing mode: add each manager under Audience → Test users (max 100).
-- [ ] Weekly database backup via GitHub Actions, set up **before** the legacy import (one project holds the only copy of real data; the free plan has no downloadable backups). Written 2026-12-09 on branch `phase1-weekly-backup` (`.github/workflows/backup.yml`); waiting for the owner to add the two secrets, merge, and run it once by hand. Then check the release opens with the passphrase.
+- [ ] Weekly database backup via GitHub Actions, set up **before** the legacy import (one project holds the only copy of real data; the free plan has no downloadable backups). Written 2026-12-09 on branch `phase1-weekly-backup` (`.github/workflows/backup.yml`); merged to `main`; first manual run succeeded 2026-12-09 (database still empty then, 0 Storage files). Left: re-run after the first real data, and the owner test-decrypts one release.
 - [ ] `scripts/import-legacy.ts`: move `data/db.json` and `data/media/` into Supabase.
 - [ ] QR sticker for each printer linking to its page (printable sheet).
 - [ ] Done when: used on a phone over eduroam for a week.
