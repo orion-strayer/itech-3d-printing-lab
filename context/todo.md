@@ -36,6 +36,7 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 - [ ] Output: likely causes (with evidence from the log), checks in order, fixes, links. Check every link loads before showing it. Built 2026-12-09 on branch `phase2-assistant`. Links limited to the search results and help links given to the model.
 - [ ] "Save to log" adds the answer as an `ai` entry; managers only; daily request limit; friendly "busy" message on rate limits. Built 2026-12-09 on branch `phase2-assistant`.
 - [ ] Curated help-links table (model, symptom tags, URL, notes). Built 2026-12-09 on branch `phase2-assistant`. Table only: no page to add links yet (add one, or managers add rows in Supabase).
+- [ ] **Troubleshooting tree (owner's idea, 2026-12-09):** the assistant returns a decision tree of checks (cheapest first) leading to possible causes; checks already answered by the log are pre-filled; walking it on a phone adds Tried/Result entries; reaching a cause offers "fixed it → resolve". First mockups (walk-through, list, diagram, compact shapes with tap/zoom for details): https://claude.ai/artifact/TBn2A6t3wpFqmNGfMr4Ygf. The owner has "something more evolved" in mind and is designing it in a separate session; nothing built yet.
 - [ ] **Possible diagnoses on an issue:** candidate causes, each linked to the observations, tries and fixes that support or rule it out; added by people or by the assistant (its "likely causes with evidence"). *(app feedback, 2026-12-09)*
 
 ## Phase 3: Booking calendar
