@@ -97,7 +97,17 @@ class ProviderError extends Error {
   }
 }
 
-async function chat(p: Provider, system: string, user: string): Promise<string> {
+type ProviderLimit = { remaining: number; limit: number | null } | null
+
+/** SAIA's daily request budget from its rate-limit headers (docs.ai.gwdg.de → API basics). */
+function dailyLimit(headers: Headers): ProviderLimit {
+  const remaining = Number(headers.get('x-ratelimit-remaining-day'))
+  if (!headers.has('x-ratelimit-remaining-day') || Number.isNaN(remaining)) return null
+  const limit = Number(headers.get('x-ratelimit-limit-day'))
+  return { remaining, limit: headers.has('x-ratelimit-limit-day') && !Number.isNaN(limit) ? limit : null }
+}
+
+async function chat(p: Provider, system: string, user: string): Promise<{ text: string; providerLimit: ProviderLimit }> {
   const res = await fetch(`${p.baseUrl}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` },
@@ -126,7 +136,7 @@ async function chat(p: Provider, system: string, user: string): Promise<string> 
     throw new ProviderError(`${p.name} answered ${res.status}: ${text}${hint}`, res.status === 429 || res.status >= 500)
   }
   const data = await res.json()
-  return String(data.choices?.[0]?.message?.content ?? '')
+  return { text: String(data.choices?.[0]?.message?.content ?? ''), providerLimit: dailyLimit(res.headers) }
 }
 
 type Result = {
@@ -260,11 +270,12 @@ Sources:
 ${sources.map((s, i) => `[${i + 1}] ${s.title} — ${s.url}\n${s.content}`).join('\n\n') || '(no web results)'}`
 
   let text = ''
+  let providerLimit: ProviderLimit = null
   let used = ''
   let lastError = ''
   for (const p of providers()) {
     try {
-      text = await chat(p, SYSTEM, prompt)
+      ;({ text, providerLimit } = await chat(p, SYSTEM, prompt))
       used = `${p.name} (${p.model})`
       break
     } catch (e) {
@@ -293,5 +304,5 @@ ${sources.map((s, i) => `[${i + 1}] ${s.title} — ${s.url}\n${s.content}`).join
   const loads = await Promise.all(candidates.map((l) => linkLoads(l.url)))
   result.links = candidates.filter((_, i) => loads[i])
 
-  return json({ result, remaining: quota.data, provider: used, searched: hits.length > 0 })
+  return json({ result, remaining: quota.data, provider: used, providerLimit, searched: hits.length > 0 })
 })

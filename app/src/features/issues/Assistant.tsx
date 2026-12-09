@@ -13,7 +13,14 @@ type Result = {
   fixes: string[]
   links: { title: string; url: string; why: string }[]
 }
-type Answer = { result: Result; remaining: number; provider: string; searched: boolean }
+type Answer = {
+  result: Result
+  remaining: number
+  provider: string
+  /** The AI provider's own daily budget, when it reports one (SAIA does). */
+  providerLimit: { remaining: number; limit: number | null } | null
+  searched: boolean
+}
 
 const likelihoodColor = { high: 'red', medium: 'orange', low: 'gray' } as const
 
@@ -164,7 +171,9 @@ export function Assistant({ issueId }: { issueId: string }) {
 
             <Text size="xs" c="dimmed">
               AI suggestions via {answer.provider}
-              {answer.searched ? ' with a web search' : ''}: check before acting. {answer.remaining} requests left today.
+              {answer.searched ? ' with a web search' : ''}: check before acting. Lab limit: {answer.remaining} left today.
+              {answer.providerLimit &&
+                ` ${answer.provider.split(' ')[0]}: ${answer.providerLimit.remaining}${answer.providerLimit.limit != null ? ` of ${answer.providerLimit.limit}` : ''} left today.`}
             </Text>
 
             {save.error && <Alert color="red">Couldn't save: {save.error.message}</Alert>}
