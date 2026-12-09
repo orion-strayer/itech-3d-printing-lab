@@ -11,6 +11,7 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 - **Storage budget:** free plan = 1 GB storage, 500 MB database. Videos up to 50 MB each fill 1 GB fast; if real use shows lots of video, consider a lower cap or a warning.
 - **Quick-log timing:** the owner's first phone test took 23 s (issues were at the bottom of the printer page; since fixed: open issues come first). Re-time it during real use; target under 15 s.
 - **Diagnosis assistant (Phase 2) estimate, given to the owner 2026-12-09:** about 2–4 hours of Claude's work (Edge Function with the OpenAI-compatible client, web search step, prompt from the printer's log, result card with "Save to log", daily limit, `test:db` checks) plus about 20–30 min of the owner's time: check SAIA/Blablador terms, put the SAIA key (and Blablador as backup) into Supabase Edge Function secrets, sign up for a free search API key, approve one small migration (help links table, rate limit). No SAIA or search keys are in `app/.env.local` yet. Real log data makes the assistant more useful, so logging first is the right order.
+- **Printer details, ready but on hold (owner: "save for later", 2026-12-09):** local branch `phase1-printer-details` (not pushed) adds nozzles (size + per-nozzle status, for the XL), one photo per printer, and hides location. Needs migration `20261209150000_printer_nozzles_and_photo.sql` applied **before** the app deploys, or the printer list breaks (it selects the new columns). The owner said no to applying it for now; ask again before pushing. Not yet checked in the browser. Afterwards the owner adds a nozzle size to each existing printer.
 - **Next, in order:** backup (or stopgap dump) → help the owner with the real printers and log (answer questions, fix friction they report) → legacy import → QR sheet → Phase 2.
 - **The browser pane is signed out** (Claude signed it out by mistake on 2026-12-05). Manager flows need the owner to sign in there again, or to test on the phone. Never enter passwords.
 - **Notes for the next session:**
@@ -68,7 +69,9 @@ Phases are in priority order. Each ends with something usable. Tick items here, 
 
 ## Phase 7: Polish
 - [ ] Dark mode review, accessibility pass.
-- [ ] Feedback categories: the sender picks what it's about (this website, the lab itself, a printer, other), and the inbox can filter by it. Needs a `category` column on `feedback`.
+- [ ] **Feedback rework (owner asked 2026-12-09):** the owner now uses the Feedback button to jot down todo items for the web app, so the inbox will hold their own notes.
+  - Dropdown on the feedback form: Website / Printing lab / Other (exact options still to decide with the owner); the inbox filters by it. Needs a `category` column on `feedback`.
+  - Inbox separates managers' feedback (notes to self, a todo list) from lab users' feedback. No migration needed for this part: `feedback.created_by` joined to `profiles.role` tells them apart.
 - [ ] Move media to Cloudflare R2 if Supabase's 1 GB storage gets tight.
 - [ ] Google's own sign-in button (Google Identity Services + `supabase.auth.signInWithIdToken`) on the live site and localhost, so Google's screen names our site instead of `ddbbsoxnvhfkzjglggxa.supabase.co`. Load Google's script only when someone taps Sign in. Owner adds `http://localhost`, `http://localhost:5173` and `https://itech-3d-printing-lab.vercel.app` to the OAuth client's Authorized JavaScript origins. Vercel previews keep the current redirect sign-in (their addresses change per deploy). Afterwards brand verification can show the app name. (A Supabase custom domain would also fix it but is paid.)
 
