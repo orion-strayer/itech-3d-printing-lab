@@ -47,6 +47,11 @@ Sent from an issue page while logging the first real issue. Marked done in the i
 - [ ] **List formatting in entry text:** Tried (and probably all entry kinds) should support lists and sub-lists. Likely: render a small markdown subset (`-` bullets, indented sub-bullets) when showing entries.
 - [ ] **Feedback form: Enter sends, Shift+Enter makes a new line.** (Think about phones: Enter on a phone keyboard usually means new line.)
 - [ ] **Feedback form for non-managers: "Send anonymously" option, off by default.** Then `created_by` stays empty.
+- [ ] **Plan / next steps on an issue:** a list of what to try next, added by a person or (Phase 2) the assistant.
+- [ ] **Possible diagnoses on an issue:** candidate causes, each linked to the observations, tries and fixes that support or rule it out. Fits with the assistant's "likely causes with evidence".
+- [ ] **Edit an entry's date:** for things logged after the fact. (Entries can't be edited at all yet; check what "edit" should cover.)
+- [ ] **Paste an image from the clipboard** into an entry or report (paste event on the form, plus a "Paste" button where the browser allows it).
+- [ ] **Feedback shows the page it was sent from, and the sender can change it:** the page is already saved (`feedback.page_url`); show it in the form as a tappable chip ("About: <page name>") to pick another page, and show it in the inbox as a link.
 - [ ] **Ambitious, much later:** clickable, explorable 3D model of each printer (mark where a problem is).
 
 ## Phase 2: Diagnosis assistant
