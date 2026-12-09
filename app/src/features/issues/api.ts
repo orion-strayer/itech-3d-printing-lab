@@ -193,7 +193,7 @@ export function useAddEntry(issueId: string) {
 export function useUpdateEntry() {
   const invalidate = useInvalidateLog()
   return useMutation({
-    mutationFn: async ({ id, ...changes }: { id: string; kind?: EntryKind; body?: string }) => {
+    mutationFn: async ({ id, ...changes }: { id: string; kind?: EntryKind; body?: string; created_at?: string }) => {
       const { error } = await supabase!.from('entries').update(changes).eq('id', id)
       if (error) throw error
     },

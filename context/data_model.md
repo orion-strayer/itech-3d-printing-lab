@@ -25,8 +25,16 @@ Roles: **public** (not signed in), **user** (lab user), **manager**.
 - `legacy_id` lets `scripts/import-legacy.ts` re-run safely: the legacy `data/db.json` maps printers → `printers`, issues → `issues`, entries → `entries` (same kinds; `text` → `body`).
 - Tested by `app/scripts/test-db.mjs` (`npm run test:db`).
 
+## Phase 2 (migration `20261209180000_assistant.sql`, not yet applied)
+| Table | Columns | Access |
+|---|---|---|
+| `help_links` | model ('' = any printer), tags, url (http/https), title, notes, created_by, created_at | read: everyone; write: managers |
+| `assistant_requests` | user_id, issue_id, created_at | no direct access; only through `assistant_take_quota` |
+
+- `assistant_take_quota(issue)`: security definer. Managers only; at most 40 requests per rolling 24 hours across the lab (shared free API keys); returns how many are left, or fails with code `P0429`.
+- The assistant's answer is saved as an ordinary `ai` entry (Save to log), so `entries` is unchanged.
+
 ## Later phases
-- `help_links` (2): model, symptom tags, url, title, notes.
 - `bookings` (3): printer_id, user_id, during `tstzrange`, purpose. Exclusion constraint stops overlaps on the same printer.
 - `announcements` (4): title, body, pinned, expires_at.
 - `pages` (4/5): slug, section `faq`/`rules`/`slicing`/`printing`/`troubleshooting`, title, body (markdown), sort, published.

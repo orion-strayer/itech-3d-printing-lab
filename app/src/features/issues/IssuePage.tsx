@@ -8,6 +8,7 @@ import { formatDate, formatDateTime } from '../../lib/format'
 import { StatusBadge } from '../printers/StatusBadge'
 import { ReportButton } from '../reports/PrinterReports'
 import { IssueReports } from '../reports/IssueReports'
+import { Assistant } from './Assistant'
 import { IssueStatusBadge } from './IssueStatusBadge'
 import { EntryComposer, Timeline } from './Timeline'
 import { useDeleteIssue, useEntries, useIssue, useUpdateIssue, type IssueWithPrinter } from './api'
@@ -120,6 +121,7 @@ function IssueDetails({ issue }: { issue: IssueWithPrinter }) {
 
       <Divider />
       <Title order={3}>Log</Title>
+      {isManager && !resolved && <Assistant issueId={issue.id} />}
       {isManager && <EntryComposer issueId={issue.id} />}
       {/* Lab users add what they saw as a report; a manager adds it to the log with one tap. */}
       {!isManager && !resolved && <ReportButton printer={issue.printer} issue={issue} />}
