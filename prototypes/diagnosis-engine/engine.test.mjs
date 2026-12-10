@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { compile, fixPlanCost, fixPlanSteps, orderAhead, partsText, planCost, planTree, rank, replay, update } from './engine.mjs'
+import { compile, fixPlanCost, fixPlanSteps, orderAhead, partsText, planCost, planTree, rank, replay, update, VERIFY_ID } from './engine.mjs'
 import { compare } from './simulate.mjs'
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} ≉ ${b}`)
@@ -151,14 +151,18 @@ test('the plan tree starts with the suggested step and costs what the planner sa
 
 test('in simulation the planner beats simple rules of thumb on the real case', () => {
   const spec = JSON.parse(readFileSync(new URL('./cases/prusa2-skipping.json', import.meta.url), 'utf8'))
-  const m = compile(spec)
+  // Without the wait for outside help, the comparison is about choosing steps. Clearly better than
+  // "most likely cause first" and "cheapest first". Against the classic fixes-only order the gain is
+  // small (about 6% over 1000 runs), so 150 runs only rule out "much worse".
+  const m = compile({ ...spec, settings: { outsideWaitHours: 0 } })
   const results = Object.fromEntries(compare(m, [], 150).map((r) => [r.name, r.meanCost]))
   const planner = results['Planner, 2 steps ahead']
-  // Clearly better than "most likely cause first" and "cheapest first". Against the classic
-  // fixes-only order the gain is small (about 6% over 1000 runs), so 150 runs only rule out "much worse".
   assert.ok(planner < results['Most likely cause, its best fix'] * 0.95)
   assert.ok(planner < results['Cheapest step first'] * 0.8)
   assert.ok(planner < results['Fixes only, P(works)/cost'] * 1.05)
+  // With the 48 h wait, the hand-overs that no policy avoids (14–20% of runs, about the same for the
+  // planner and the fixes-only order over 600 runs) dominate every average, so a 150-run comparison
+  // is noise: one extra hand-over moves the average by 20 min. Not tested here.
 })
 
 // ---- Sources and explanations --------------------------------------------------------------------
@@ -299,21 +303,55 @@ test('a stopgap that most likely cured it closes the case', () => {
   assert.ok(st.pOpen < 0.15)
 })
 
-test('printer Down: every fix includes a test print, judged by the Benchy; parts on hand cost nothing', () => {
+test('printer Down: a fix is judged directly, then one Benchy; a failed Benchy means the fix failed', () => {
   const spec = {
     case: { printer_status: 'down' },
-    hypotheses: [{ id: 'a', label: 'A', prior: 'common' }],
+    hypotheses: [{ id: 'a', label: 'A', prior: 'common' }, { id: 'b', label: 'B', prior: 'common' }],
     actions: [
       { id: 'f', kind: 'fix', label: 'F', minutes: 10, parts: [{ name: 'P', euros: 4, days: 3, in_stock: true }], resolves: { a: 'likely' } },
+      { id: 'g', kind: 'fix', label: 'G', minutes: 30, resolves: { b: 'likely' } },
       { id: 't', kind: 'test', label: 'T', minutes: 5, outcomes: [{ id: 'x', label: 'X' }, { id: 'y', label: 'Y' }], expect: { default: { x: 'usually', y: 'rarely' } } },
     ],
   }
   const m = compile(spec)
   const f = m.actions[m.aIndex.get('f')]
-  assert.equal(f.cost, 10 + 60) // the part is on hand: no euros; plus the Benchy
-  assert.equal(f.outcomes[0].label, 'Benchy printed fine')
-  assert.equal(m.actions[m.aIndex.get('t')].cost, 5)
-  assert.equal(compile({ ...spec, case: { printer_status: 'degraded' } }).actions[0].cost, 10)
+  assert.equal(f.cost, 10) // the part is on hand: no euros; the Benchy is not in the step's cost
+  assert.equal(f.outcomes[0].label, 'Problem gone')
   assert.match(partsText(f), /on hand/)
   assert.deepEqual(orderAhead(m, replay(m, [])), [])
+
+  // The Benchy adds the same to every path: the totals include it, the order doesn't change.
+  const plain = compile({ ...spec, case: { printer_status: 'degraded' } })
+  const withPrint = rank(m, replay(m, []))
+  const without = rank(plain, replay(plain, []))
+  assert.deepEqual(withPrint.map((r) => r.action.id), without.map((r) => r.action.id))
+  assert.ok(Math.abs(withPrint[0].expectedCost - without[0].expectedCost - 60) < 1e-9)
+
+  // "Problem gone" → the only step is the test print; the case isn't solved yet.
+  const waiting = replay(m, [{ action: 'f', outcome: 'fixed' }])
+  assert.equal(waiting.solved, null)
+  assert.equal(waiting.verifying, 'f')
+  assert.deepEqual(rank(m, waiting).map((r) => r.action.id), [VERIFY_ID])
+  // Printed fine → solved by the fix.
+  assert.equal(replay(m, [{ action: 'f', outcome: 'fixed' }, { action: VERIFY_ID, outcome: 'fine' }]).solved, 'f')
+  // Failed → as if the fix had failed: A goes down, the fix is used, the search goes on.
+  const failed = replay(m, [{ action: 'f', outcome: 'fixed' }, { action: VERIFY_ID, outcome: 'failed' }])
+  assert.equal(failed.solved, null)
+  assert.equal(failed.verifying, null)
+  assert.ok(failed.belief[0] < 0.5)
+  assert.ok(failed.used.has('f'))
+  assert.deepEqual(failed.belief, replay(m, [{ action: 'f', outcome: 'not_fixed' }]).belief)
+  // Not Down: no test print.
+  assert.equal(replay(plain, [{ action: 'f', outcome: 'fixed' }]).solved, 'f')
+})
+
+test('outside help waits 48 h, so it comes last while other steps still have a fair chance', () => {
+  const m = compile({
+    hypotheses: [{ id: 'a', label: 'A', prior: 'common' }, { id: 'b', label: 'B', prior: 'rare' }],
+    actions: [{ id: 'f', kind: 'fix', label: 'Replace part', minutes: 60, euros: 10, risk: 'medium', resolves: { a: 'likely' } }],
+  })
+  const help = m.actions.find((a) => a.final)
+  assert.equal(help.cost, 60 + 48 * 60)
+  assert.equal(rank(m, replay(m, []))[0].action.id, 'f')
+  assert.equal(compile({ ...m.spec, settings: { outsideWaitHours: 0 } }).actions.find((a) => a.final).cost, 60)
 })

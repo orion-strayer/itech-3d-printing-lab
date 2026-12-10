@@ -123,6 +123,11 @@
   .mark.bad { background: var(--bad); color: var(--bg); }
   .srcmark { font-size: .75rem; white-space: nowrap; }
   .srcmark.ok { color: var(--good); } .srcmark.warn { color: var(--muted); }
+  .savelog { margin: 16px 0; }
+  .savelog button { width: 100%; min-height: 48px; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; cursor: pointer; }
+  .lookback { font-size: .85rem; margin-top: 2px; }
+  .lookback summary { cursor: pointer; color: var(--accent); min-height: 32px; display: flex; align-items: center; }
+  .lookback ul { margin: 4px 0; padding-left: 18px; }
   /* Laptop: use the width. Steps in two columns, header on one row, settings at reading width. */
   .prose { max-width: 760px; }
   @media (min-width: 1000px) {

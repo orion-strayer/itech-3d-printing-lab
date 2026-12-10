@@ -38,8 +38,10 @@ export const RISK_MINUTES = { low: 0, medium: 15, high: 45 }
 export const SCOPES = ['case', 'printer_history', 'model', 'lab']
 
 // recurMinutes: time lost if the problem comes back (a failed print, the stopgap again).
-// verifyMinutes: your time for a test print (a Benchy) after each fix, when the printer is Down.
-const DEFAULT_SETTINGS = { euroMinutes: 5, depth: 2, recurMinutes: 180, verifyMinutes: 60 }
+// verifyMinutes: your time for the test print (a Benchy) once a fix seems to work, when the printer is Down.
+// outsideWaitHours: how long the printer stays down while waiting for outside help. It makes asking
+// for help the last resort: only worth it when nothing left is likely to fix it or tell us much.
+const DEFAULT_SETTINGS = { euroMinutes: 5, depth: 2, recurMinutes: 180, verifyMinutes: 60, outsideWaitHours: 48 }
 /** A part step this likely to fix the printer is worth ordering for now, so it is there when needed. */
 export const ORDER_AHEAD = 0.2
 const DEFAULT_FINAL = {
@@ -48,9 +50,9 @@ const DEFAULT_FINAL = {
   final: true,
   label: 'Ask for outside help',
   short: 'Outside help',
-  howto: "Mark the printer down, write up what you tried and found, and ask the maker's support (Prusa: live chat in the Prusa Account) or the forum. Covers the wait for an answer or a part.",
+  howto: "Mark the printer down, write up what you tried and found, and ask the maker's support (Prusa: live chat in the Prusa Account) or the forum. The printer stays down while you wait for an answer.",
   who: 'manager',
-  minutes: 240,
+  minutes: 60,
 }
 /** Stage 2's way out: the printer works, so stopping here costs only the risk of it coming back. */
 const DEFAULT_WATCH = {
@@ -114,8 +116,9 @@ export function compile(spec) {
   })
   const prior = normalize(weights)
 
-  // Serious problems (printer Down) count as fixed only when a test print works: every fix attempt
-  // then includes a Benchy, and its result is the answer.
+  // Serious problems (printer Down) count as fixed only when a test print works. A fix is first
+  // judged directly (is the problem gone?); only then comes one Benchy. If it fails, the fix didn't
+  // work after all. The Benchy is the same for every path, so it adds to the total time only.
   const verify = spec.case?.printer_status === 'down' || spec.verify ? { label: spec.verify?.label ?? 'Print a Benchy', minutes: settings.verifyMinutes } : null
   const specActions = [...(spec.actions ?? [])]
   if (!specActions.some((a) => a.final)) specActions.push(DEFAULT_FINAL)
@@ -130,8 +133,8 @@ export function compile(spec) {
     })
     for (const p of spec.parts ?? []) if (!p.name) errors.push(`${where}: every part needs a name`)
     const a = { ...spec, parts, euros: spec.parts ? parts.reduce((s, p) => s + (p.inStock ? 0 : p.euros), 0) : spec.euros ?? 0 }
-    const checkPrint = verify && spec.kind === 'fix' && !spec.final ? verify.minutes : 0
-    const cost = (a.minutes ?? 0) + checkPrint + (a.euros ?? 0) * settings.euroMinutes + (RISK_MINUTES[a.risk ?? 'low'] ?? 0)
+    const wait = a.final && !a.watch ? settings.outsideWaitHours * 60 : 0
+    const cost = (a.minutes ?? 0) + wait + (a.euros ?? 0) * settings.euroMinutes + (RISK_MINUTES[a.risk ?? 'low'] ?? 0)
     if (!(cost > 0)) errors.push(`${where}: needs minutes > 0`)
     for (const h of Object.keys({ ...(a.expect ?? {}), ...(a.resolves ?? {}), ...(a.for_now ?? {}) })) {
       if (h !== 'default' && !hIndex.has(h)) errors.push(`${where}: unknown hypothesis ${h}`)
@@ -164,8 +167,8 @@ export function compile(spec) {
       const cure = hyps.map((h) => (a.final ? 1 : word(a.resolves, 'resolves', h)))
       const r = hyps.map((h, i) => (a.final ? 1 : Math.max(cure[i], word(a.for_now, 'for_now', h))))
       const stopgap = !a.final && r.some((x, i) => x > cure[i] + 1e-9)
-      const outcomes = checkPrint ? [{ id: 'fixed', label: 'Benchy printed fine' }, { id: 'not_fixed', label: 'Benchy failed' }] : [{ id: 'fixed', label: 'Fixed it' }, { id: 'not_fixed', label: 'Still broken' }]
-      return { ...a, cost, checkPrint, outcomes, r, cure, stopgap }
+      const outcomes = [{ id: 'fixed', label: verify ? 'Problem gone' : 'Fixed it' }, { id: 'not_fixed', label: 'Still there' }]
+      return { ...a, cost, wait, outcomes, r, cure, stopgap }
     }
     errors.push(`${where}: kind must be "test" or "fix"`)
     return { ...a, cost, outcomes: [] }
@@ -212,8 +215,18 @@ export function compile(spec) {
   for (const h of hyps) note('cause', h, h.id === OTHER.id)
   for (const a of actions) note('step', a, !!a.final)
   for (const m of mechanisms.values()) note('cause', m, false)
-  return { spec, settings, verify, symptoms, hyps, hIndex, mechanisms, prior, actions, aIndex, stage2, sources, support, review }
+  // The test print, asked for only after a fix seems to have worked (see replay).
+  const verifyAction = verify && {
+    id: VERIFY_ID, kind: 'test', verify: true, label: verify.label, short: 'Test print', who: 'anyone',
+    howto: 'The fix seems to have worked. Print a Benchy: if it prints fine, the printer is fixed; if it fails, the fix didn’t solve it after all.',
+    minutes: verify.minutes, cost: verify.minutes, parts: [], euros: 0, cites: [],
+    outcomes: [{ id: 'fine', label: 'Benchy printed fine' }, { id: 'failed', label: 'Benchy failed' }],
+    like: hyps.map(() => [CHANCE.usually, 1 - CHANCE.usually]),
+  }
+  return { spec, settings, verify, verifyAction, symptoms, hyps, hIndex, mechanisms, prior, actions, aIndex, stage2, sources, support, review }
 }
+
+export const VERIFY_ID = 'test_print'
 
 /** The steps that make sense in the case's current stage. */
 export const stageActions = (model, state) => (state.stage === 2 ? model.stage2.actions.map(watchCost(model, state)) : model.actions)
@@ -221,6 +234,7 @@ export const stageActions = (model, state) => (state.stage === 2 ? model.stage2.
 const watchCost = (model, state) => (a) => (a.watch ? { ...a, cost: Math.max(1, model.settings.recurMinutes * (state.pOpen ?? 1)) } : a)
 /** One step as it works in the case's current stage (in stage 2 a fix is judged by removing the cause). */
 export const stageAction = (model, state, id) => {
+  if (id === VERIFY_ID && model.verifyAction) return model.verifyAction
   const set = state.stage === 2 ? model.stage2 : model
   const a = set.actions[set.aIndex.get(id)] ?? model.actions[model.aIndex.get(id)]
   return a && state.stage === 2 ? watchCost(model, state)(a) : a
@@ -243,7 +257,7 @@ export const partsText = (a) => a.parts.map((p) => (p.inStock ? `${p.name} (on h
 export function effortParts(model, a, state) {
   if (a.watch) return [`${model.settings.recurMinutes} min lost if it comes back`, `× ${Math.round((state?.pOpen ?? 1) * 100)}% chance the cause is still there`]
   const parts = [`${a.minutes ?? 0} min of work`]
-  if (a.checkPrint) parts.push(`${a.checkPrint} min test print (Benchy)`)
+  if (a.wait) parts.push(`${Math.round(a.wait / 60)} h with the printer down, waiting for an answer`)
   if (a.euros) parts.push(`€${a.euros} of parts × ${model.settings.euroMinutes} min`)
   if (RISK_MINUTES[a.risk ?? 'low']) parts.push(`${RISK_MINUTES[a.risk]} min for ${a.risk} risk`)
   return parts
@@ -339,36 +353,63 @@ export function replay(model, evidence) {
   let stage = 1
   let stopgap = null // the fix that got the printer working while the cause may remain
   let pOpen = 0 // chance the underlying cause was still there when stage 2 began
+  // A fix that seemed to work while the printer is Down waits for the test print: what to apply if
+  // the Benchy prints fine (commit), and the odds as if the fix had failed (failBelief).
+  let verifying = null
   for (const e of evidence) {
     if (solved) break
+    if (verifying) {
+      if (e.action !== VERIFY_ID) continue
+      const before = belief
+      const accepted = e.outcome !== 'failed' && e.outcome !== 'unsure'
+      if (e.outcome === 'failed') belief = verifying.failBelief
+      else if (accepted) {
+        // Printed fine, or "can't do this": accept the fix.
+        ;({ belief } = verifying.commit)
+        if (verifying.commit.stage === 2) ({ stage, stopgap, pOpen } = verifying.commit)
+        else solved = verifying.fix
+      }
+      trace.push({ evidence: e, action: model.verifyAction, before, after: belief, verified: verifying.fix, stage: accepted && verifying.commit.stage === 2 ? 'stopgap' : undefined })
+      if (e.outcome !== 'unsure') verifying = null
+      continue
+    }
     const action = stageAction(model, { stage, pOpen }, e.action)
-    if (!action) continue
+    if (!action || action.id === VERIFY_ID) continue
     const before = belief
+    // Stage 1 fixes that seem to work are checked with a test print first (printer Down only).
+    const needsPrint = model.verify && stage === 1 && !action.final && closes(action, e.outcome)
+    const pending = (commit) => {
+      verifying = { fix: action.id, failBelief: update(before, action, 'not_fixed').belief, commit }
+      belief = commit.belief
+    }
     if (stage === 1 && closes(action, e.outcome) && action.stopgap) {
       // Worked, but maybe only for now: P(cause still there | it works) ∝ belief × (works − cures).
       const works = belief.map((b, i) => b * action.r[i])
       const open = belief.map((b, i) => b * Math.max(0, action.r[i] - action.cure[i]))
       const total = works.reduce((x, y) => x + y, 0)
-      pOpen = total > 0 ? open.reduce((x, y) => x + y, 0) / total : 0
+      const p = total > 0 ? open.reduce((x, y) => x + y, 0) / total : 0
       used.add(action.id)
-      if (pOpen >= CAUSE_OPEN) {
-        belief = normalize(open)
-        stage = 2
-        stopgap = action.id
-      } else {
-        belief = normalize(works)
-        solved = action.id
+      const commit = p >= CAUSE_OPEN ? { belief: normalize(open), stage: 2, stopgap: action.id, pOpen: p } : { belief: normalize(works) }
+      if (needsPrint) pending(commit)
+      else {
+        belief = commit.belief
+        if (commit.stage === 2) ({ stage, stopgap, pOpen } = commit)
+        else solved = action.id
       }
-      trace.push({ evidence: e, action, before, after: belief, stage: stage === 2 ? 'stopgap' : undefined })
+      trace.push({ evidence: e, action, before, after: belief, stage: !needsPrint && commit.stage === 2 ? 'stopgap' : undefined, pending: needsPrint || undefined })
       continue
     }
-    ;({ belief } = update(belief, action, e.outcome))
+    const after = update(belief, action, e.outcome).belief
     if (e.outcome !== 'unsure') used.add(action.id)
-    if (closes(action, e.outcome)) solved = action.id
-    if (action.final && e.outcome !== 'skipped') solved = action.id
-    trace.push({ evidence: e, action, before, after: belief })
+    if (needsPrint) pending({ belief: after })
+    else {
+      belief = after
+      if (closes(action, e.outcome)) solved = action.id
+      if (action.final && e.outcome !== 'skipped') solved = action.id
+    }
+    trace.push({ evidence: e, action, before, after: belief, pending: needsPrint || undefined })
   }
-  return { belief, used, solved, stage, stopgap, pOpen, trace }
+  return { belief, used, solved, stage, stopgap, pOpen, trace, verifying: verifying?.fix ?? null }
 }
 
 export const pWorks = (belief, fix) => belief.reduce((s, b, i) => s + b * fix.r[i], 0)
@@ -473,7 +514,10 @@ export function planCost(belief, available, depth) {
 
 /** Rank every action still available. The first one is the suggested next step. */
 export function rank(model, state, depth = model.settings.depth) {
-  const available = stageActions(model, state).filter((a) => !state.used.has(a.id))
+  // Waiting for the test print: that is the only step.
+  const available = state.verifying && model.verifyAction ? [model.verifyAction] : stageActions(model, state).filter((a) => !state.used.has(a.id))
+  // The Benchy at the end is the same on every path: it adds to the total, never to the comparison.
+  const finalPrint = model.verify && state.stage === 1 && !state.verifying ? model.verify.minutes : 0
   const h0 = entropy(state.belief)
   const ranked = available.map((a) => {
     const outcomes = a.outcomes.map((o) => {
@@ -484,7 +528,7 @@ export function rank(model, state, depth = model.settings.depth) {
     const infoBits = h0 - outcomes.reduce((s, o) => s + o.p * entropy(o.belief), 0)
     return {
       action: a,
-      expectedCost: actionCost(state.belief, a, available, depth - 1),
+      expectedCost: state.verifying ? a.cost : actionCost(state.belief, a, available, depth - 1) + finalPrint,
       pWorks: a.kind === 'fix' ? (a.final ? 1 : pWorks(state.belief, a)) : null,
       infoBits: a.kind === 'test' ? infoBits : null,
       outcomes,
@@ -492,6 +536,18 @@ export function rank(model, state, depth = model.settings.depth) {
   })
   ranked.sort((x, y) => x.expectedCost - y.expectedCost)
   return ranked
+}
+
+/** What a past answer did to the odds: every cause that moved by at least half a point, biggest first.
+ *  A fix waiting for its test print gets null (the test print decides); the test print shows the net
+ *  effect of the fix and the print together. */
+export function oddsMoves(model, t, trace = []) {
+  if (!t) return []
+  if (t.pending) return null
+  const from = t.verified ? trace.slice(0, trace.indexOf(t)).reverse().find((x) => x.pending && x.action.id === t.verified) ?? t : t
+  return model.hyps.map((h, i) => ({ h, before: from.before[i], after: t.after[i] }))
+    .filter((m) => Math.abs(m.after - m.before) >= 0.005)
+    .sort((x, y) => Math.abs(y.after - y.before) - Math.abs(x.after - x.before))
 }
 
 /** How much one observation moved each cause: likelihood ratio against the average of the others. */

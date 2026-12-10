@@ -1,5 +1,5 @@
 // Phone page for walking one case graph: beliefs, suggested next step, other steps, history, graph.
-import { CAUSE_OPEN, CHANCE, NO_RESULT, ORDER_AHEAD, PRIOR, RESOLVES, compile, evidenceEffect, explain, orderAhead, partsText, planTree, rank, replay, stageAction, stageActions } from './engine.mjs'
+import { CAUSE_OPEN, CHANCE, NO_RESULT, ORDER_AHEAD, PRIOR, RESOLVES, compile, evidenceEffect, explain, oddsMoves, orderAhead, partsText, planTree, rank, replay, stageAction, stageActions } from './engine.mjs'
 import { SOURCE_TYPES } from './sources.mjs'
 import { mountMap } from './map.mjs'
 
@@ -25,8 +25,10 @@ const store = {
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode: fine */ } },
 }
 
-const ui = { cases: [], file: null, spec: null, model: null, error: null, tab: 'steps', focus: null, open: null, showAll: false, settings: { verifyMinutes: 60, ...store.get('dx:settings', { depth: 2, euroMinutes: 5 }) }, photo: null }
+const ui = { cases: [], file: null, spec: null, model: null, error: null, tab: 'steps', focus: null, open: null, showAll: false, settings: { verifyMinutes: 60, outsideWaitHours: 48, ...store.get('dx:settings', { depth: 2, euroMinutes: 5 }) }, photo: null }
 
+const draftKey = (actionId) => `dx:note:${ui.spec?.case?.id ?? ui.file}:${actionId}`
+const draft = { get: (id) => sessionStorage.getItem(draftKey(id)) ?? '', set: (id, v) => (v ? sessionStorage.setItem(draftKey(id), v) : sessionStorage.removeItem(draftKey(id))) }
 function sessionKey() { return `dx:evidence:${ui.spec?.case?.id ?? ui.file}` }
 function sessionEvidence() { return store.get(sessionKey(), []) }
 
@@ -67,7 +69,8 @@ function current() {
 }
 
 function answer(actionId, outcome) {
-  const note = document.getElementById('note')?.value.trim()
+  const note = (document.getElementById('note')?.value ?? draft.get(actionId)).trim()
+  draft.set(actionId, '')
   const list = sessionEvidence()
   list.push({ action: actionId, outcome, note: note || undefined, photo: ui.photo ? ui.photo.name : undefined, at: new Date().toISOString() })
   store.set(sessionKey(), list)
@@ -77,6 +80,51 @@ function answer(actionId, outcome) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+// ---- Save to issue log: the app (localhost:5173, signed in) saves the entries ----------------------
+const APP = 'http://localhost:5173'
+
+/** The log entry for one answer, worded like the app's troubleshooter (answerEntry.ts). */
+function entryFor(e, c) {
+  const t = c.st.trace.find((x) => x.evidence === e)
+  const a = t?.action ?? ui.model.actions[ui.model.aIndex.get(e.action)]
+  if (!a) return null
+  const note = e.note?.trim()
+  if (e.outcome in NO_RESULT) return note ? { kind: 'note', body: `${a.label}: ${NO_RESULT[e.outcome]}.\n${note}` } : null
+  const o = a.outcomes.find((x) => x.id === e.outcome)?.label ?? e.outcome
+  // Printer Down: "problem gone" is only a fix once the test print works (same as answerEntry.ts).
+  if (a.verify) {
+    const fix = t?.verified ? ui.model.actions[ui.model.aIndex.get(t.verified)] : null
+    const fine = e.outcome === 'fine'
+    const line = `${a.label}: ${o}.${fix ? (fine ? ` “${fix.label}” fixed it.` : ` So “${fix.label}” didn’t fix it after all.`) : ''}`
+    return { kind: fine ? 'fix' : 'result', body: [line, note].filter(Boolean).join('\n') }
+  }
+  const pending = !!t?.pending // a fix that seemed to work, waiting for the test print
+  const kind = a.watch ? 'note' : a.final || pending ? 'tried' : a.kind === 'test' ? 'result' : e.outcome === 'fixed' ? 'fix' : 'tried'
+  const line = a.watch ? 'Keeping the stopgap and watching for it coming back.' : a.final ? `${a.label}.` : `${a.label}: ${o}${pending ? ' (test print next)' : ''}.`
+  return { kind, body: [line, note].filter(Boolean).join('\n') }
+}
+
+function saveToLog(c) {
+  const issueId = ui.spec.case?.issue_id
+  const unsaved = c.mine.filter((e) => !e.saved)
+  const entries = unsaved.map((e) => ({ at: e.at, ...entryFor(e, c) })).filter((x) => x.kind)
+  const skipped = unsaved.filter((e) => !entries.some((x) => x.at === e.at)).map((e) => e.at)
+  const win = window.open(`${APP}/dev/save-log`, 'dx-save-log', 'width=720,height=820')
+  if (!win) { alert('The save window was blocked: allow pop-ups for this page.'); return }
+  const payload = { type: 'dx-save', issueId, title: ui.spec.case?.title, printer: ui.spec.case?.printer, entries, skipped }
+  const onMessage = (ev) => {
+    if (ev.origin !== APP || ev.source !== win) return
+    if (ev.data?.type === 'dx-ready') win.postMessage(payload, APP)
+    if (ev.data?.type === 'dx-saved') {
+      const done = new Set(ev.data.ats)
+      store.set(sessionKey(), sessionEvidence().map((e) => (done.has(e.at) ? { ...e, saved: true } : e)))
+      removeEventListener('message', onMessage)
+      render()
+    }
+  }
+  addEventListener('message', onMessage)
+}
+
 function undo() {
   const list = sessionEvidence()
   list.pop()
@@ -84,7 +132,7 @@ function undo() {
   render()
 }
 
-const kindOf = (a) => (a.watch ? 'Watch' : a.final ? 'Outside help' : a.kind === 'test' ? 'Test' : 'Fix')
+const kindOf = (a) => (a.watch ? 'Watch' : a.verify ? 'Test print' : a.final ? 'Outside help' : a.kind === 'test' ? 'Test' : 'Fix')
 
 function render() {
   if (!ui.model) {
@@ -231,6 +279,7 @@ function stepsTab(c) {
     <h2>Done so far</h2>
     ${[...c.log, ...c.mine].reverse().map((e) => doneRow(e, c)).join('') || '<p class="sub">Nothing yet.</p>'}
     ${c.mine.length ? '<button class="linkbtn" data-undo>Undo last answer</button>' : ''}
+    ${saveBox(c)}
     </div></div>`
 }
 
@@ -248,6 +297,7 @@ const partFlag = (a) => (a.parts?.length ? `<span class="partflag">part €${a.e
 function costChips(a) {
   return `<div class="chips">
     <span class="chip">${mins(a.minutes ?? 0)}</span>
+    ${a.wait ? `<span class="chip">+ ${mins(a.wait)} waiting, printer down</span>` : ''}
     ${a.parts.length ? `<span class="chip part">Needs a part: ${esc(partsText(a))}</span>` : ''}
     ${a.risk && a.risk !== 'low' ? `<span class="chip">${esc(a.risk)} risk</span>` : ''}
   </div>`
@@ -259,9 +309,9 @@ function stepCard(c, r) {
   const suggested = index === 0
   const kind = kindOf(a)
   const goal = c.st.stage === 2 ? 'the cause is dealt with' : 'the printer works'
-  const stat = a.kind === 'test'
-    ? `Narrows it down by <b>${r.infoBits.toFixed(2)} bits</b>.`
-    : a.final ? 'Ends the case here.' : `Chance it ${c.st.stage === 2 ? 'removes the cause' : 'fixes it'}: <b>${pct(r.pWorks)}</b>.`
+  const stat = a.verify ? 'The last step: the printer counts as fixed once a test print works.'
+    : a.kind === 'test' ? `Narrows it down by <b>${r.infoBits.toFixed(2)} bits</b>.`
+    : a.final ? 'Hands the case over; the printer stays down while you wait for an answer.' : `Chance it ${c.st.stage === 2 ? 'removes the cause' : 'fixes it'}: <b>${pct(r.pWorks)}</b>.`
   const why = explain(ui.model, c.st, c.ranked, index)
   return `<div class="card ${suggested ? 'suggested' : ''}">
     <span class="badge ${suggested ? 'accent' : ''}">${kind}</span>${a.stopgap ? '<span class="badge stopgap">Stopgap</span>' : ''}${suggested ? '<span class="badge accent">Suggested</span>' : ''}
@@ -269,11 +319,12 @@ function stepCard(c, r) {
     ${costChips(a)}
     <div class="stats">${stat} Expected time until ${goal} if you do this next: <b>${mins(r.expectedCost)}</b>.</div>
     ${a.howto ? `<div class="howto">${esc(a.howto)}</div>` : ''}
+    ${ui.model.verify && a.kind === 'fix' && !a.final && c.st.stage === 1 ? '<div class="sub">Answer from a direct check (is the problem gone?). If it is, a test print (Benchy) comes next.</div>' : ''}
     ${(a.links ?? []).map((l) => `<div><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a></div>`).join('')}
     <div class="srchead" style="margin-top:12px">Why ${suggested ? 'this step' : 'not first'}</div>
     <ul class="outlook">${why.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
     ${sourcesBlock(`step:${a.id}`)}
-    <textarea id="note" placeholder="What did you see? (optional)"></textarea>
+    <textarea id="note" data-draft="${esc(a.id)}" placeholder="What did you see? (optional)">${esc(draft.get(a.id))}</textarea>
     <label class="photo"><input type="file" accept="image/*" capture="environment" id="photo" hidden>
       <span class="linkbtn">${ui.photo ? 'Change photo' : 'Add photo'}</span>${ui.photo ? `<img src="${ui.photo.url}" alt="">` : ''}</label>
     <div class="answers">
@@ -295,14 +346,30 @@ function stepRow(r, i, focus) {
   </button>`
 }
 
+function saveBox(c) {
+  const unsaved = c.mine.filter((e) => !e.saved).length
+  if (!c.mine.length) return ''
+  if (!ui.spec.case?.issue_id) return '<p class="sub">This case has no issue in the app, so its answers can’t be saved to a log.</p>'
+  return unsaved
+    ? `<div class="savelog"><button class="main" data-savelog>Save ${unsaved} answer${unsaved > 1 ? 's' : ''} to the issue log</button>
+       <div class="sub">Opens the app (localhost:5173) to check them and save; you need to be signed in there as a manager.</div></div>`
+    : '<p class="sub">All answers are saved to the issue log.</p>'
+}
+
 function doneRow(e, c) {
   const t = c.st.trace.find((x) => x.evidence === e)
   const a = t?.action ?? ui.model.actions[ui.model.aIndex.get(e.action)]
   const o = a?.outcomes.find((x) => x.id === e.outcome)
   const label = t?.stage === 'stopgap' ? 'Working again (stopgap: the cause may still be there)' : o?.label ?? NO_RESULT[e.outcome] ?? e.outcome
+  const moves = oddsMoves(ui.model, t, c.st.trace)
+  const look = t ? `<details class="lookback"><summary>How this changed the odds</summary>
+      ${a?.howto ? `<div class="sub">${esc(a.howto)}</div>` : ''}
+      ${t.verified ? '<div class="sub">Together with the fix it checked:</div>' : ''}
+      ${moves === null ? '<div class="sub">The problem seemed gone; the test print decided, and shows how the odds moved.</div>' : moves.length ? `<ul>${moves.map((m) => `<li>${esc(m.h.label)}: ${pct(m.before)} → <b class="${m.after > m.before ? 'up' : 'down'}">${pct(m.after)}</b></li>`).join('')}</ul>`
+        : `<div class="sub">The odds didn’t change${e.outcome in NO_RESULT ? ' (no result given)' : ''}.</div>`}</details>` : ''
   return `<div class="done"><div class="grow">${esc(a?.label)}: <b>${esc(label)}</b>
-    ${e.note ? `<div class="sub">${esc(e.note)}</div>` : ''}
-    <div class="src">${e.fromLog ? `From the log (${esc(e.source ?? '')})` : `This session${e.photo ? ' · photo attached' : ''}`}</div></div></div>`
+    ${e.note ? `<div class="sub">${esc(e.note)}</div>` : ''}${look}
+    <div class="src">${e.fromLog ? `From the log (${esc(e.source ?? '')})` : `This session${e.photo ? ' · photo attached' : ''}${e.saved ? ' · saved to the log' : ''}`}</div></div></div>`
 }
 
 // ---- Plan tree: the planner's lookahead, step → results → next step … → fixes in order ------------
@@ -515,7 +582,9 @@ function aboutTab(c) {
       <select id="euro">${[2, 5, 10].map((d) => `<option value="${d}" ${ui.settings.euroMinutes === d ? 'selected' : ''}>${d} min</option>`).join('')}</select></label>
     <label class="set">Your time for a test print (Benchy)
       <select id="verify">${[15, 30, 60, 105].map((d) => `<option value="${d}" ${ui.settings.verifyMinutes === d ? 'selected' : ''}>${d} min</option>`).join('')}</select></label>
-    <p class="sub">Effort of a step = minutes + euros × this + 15 min for medium risk or 45 min for high risk. When the printer is Down, a fix only counts once a Benchy prints fine, so every fix also includes the test print${ui.model?.verify ? ' (this case: printer Down)' : ' (not this case: the printer isn’t Down)'}.</p>
+    <label class="set">Waiting for outside help
+      <select id="wait">${[24, 48, 72, 168].map((d) => `<option value="${d}" ${ui.settings.outsideWaitHours === d ? 'selected' : ''}>${d === 168 ? '1 week' : `${d} h`}</option>`).join('')}</select></label>
+    <p class="sub">Effort of a step = minutes + euros × this + 15 min for medium risk or 45 min for high risk. When the printer is Down, a fix is first judged directly (is the problem gone?), then one Benchy confirms it${ui.model?.verify ? ' (this case: printer Down)' : ' (not this case: the printer isn’t Down)'}. The Benchy is the same on every path, so it is in the total time but doesn’t change which step is suggested. Asking for outside help includes the wait with the printer down, so it comes last.</p>
     ${ui.changeMsg ? `<div class="why" role="status">${ui.changeMsg}</div>` : ''}
     <h2>Plan with these settings</h2>
     ${c.ranked.length ? c.ranked.slice(0, 5).map((r, i) => stepRow(r, i, null)).join('') : '<p class="sub">The case is closed.</p>'}
@@ -573,6 +642,7 @@ function bind() {
   }))
   $app.querySelectorAll('[data-answer]').forEach((b) => b.addEventListener('click', () => answer(b.dataset.action, b.dataset.answer)))
   $app.querySelectorAll('[data-undo]').forEach((b) => b.addEventListener('click', undo))
+  $app.querySelectorAll('[data-savelog]').forEach((b) => b.addEventListener('click', () => saveToLog(current())))
   $app.querySelector('[data-reset]')?.addEventListener('click', () => { store.set(sessionKey(), []); ui.tab = 'steps'; render() })
   $app.querySelector('#photo')?.addEventListener('change', (e) => {
     const f = e.target.files?.[0]
@@ -594,6 +664,8 @@ function bind() {
   $app.querySelectorAll('[data-depth]').forEach((b) => b.addEventListener('click', () => changeSetting('depth', Number(b.dataset.depth))))
   $app.querySelector('#euro')?.addEventListener('change', (e) => changeSetting('euroMinutes', Number(e.target.value)))
   $app.querySelector('#verify')?.addEventListener('change', (e) => changeSetting('verifyMinutes', Number(e.target.value)))
+  $app.querySelector('#wait')?.addEventListener('change', (e) => changeSetting('outsideWaitHours', Number(e.target.value)))
+  $app.querySelector('[data-draft]')?.addEventListener('input', (e) => draft.set(e.target.dataset.draft, e.target.value))
   $app.querySelector('#upload')?.addEventListener('change', async (e) => {
     const f = e.target.files?.[0]
     if (!f) return

@@ -31,8 +31,17 @@ Roles: **public** (not signed in), **user** (lab user), **manager**.
 | `help_links` | model ('' = any printer), tags, url (http/https), title, notes, created_by, created_at | read: everyone; write: managers |
 | `assistant_requests` | user_id, issue_id, created_at | no direct access; only through `assistant_take_quota` |
 
-- `assistant_take_quota(issue)`: security definer. Managers only; at most 40 requests per rolling 24 hours across the lab (shared free API keys); returns how many are left, or fails with code `P0429`.
+- `assistant_take_quota(issue)`: security definer. Managers only; SAIA's own limits for our key: 1 a second (a second call within the second waits), 400 per hour, 800 per rolling 24 hours (migration `20261210120000_assistant_saia_limits.sql`; was 40 a day); returns how many are left, or fails with code `P0429`.
 - The assistant's answer is saved as an ordinary `ai` entry (Save to log), so `entries` is unchanged.
+
+## Troubleshooter (migration `20261210090000_diagnoses.sql`, applied 2026-12-10)
+| Table | Columns | Access |
+|---|---|---|
+| `diagnoses` | issue_id (primary key), graph (jsonb case graph, < 2 MB), answers (jsonb array, ≤ 200: `{ action, outcome, note?, entry_id?, at }`), built_at, updated_at, updated_by | read: everyone; write: managers |
+
+- The graph is built by `prototypes/diagnosis-engine/build-graph.mjs` and loaded by a manager on the issue page; the engine runs in the browser.
+- A real result answered in the troubleshooter is also saved as a log entry (`result` for tests, `fix`/`tried` for fixes); `entry_id` lets Undo remove it. Loading a new graph clears `answers` but not the log.
+- Live updates: `RealtimeSync.tsx` refetches `['diagnoses']` on changes.
 
 ## Later phases
 - `bookings` (3): printer_id, user_id, during `tstzrange`, purpose. Exclusion constraint stops overlaps on the same printer.

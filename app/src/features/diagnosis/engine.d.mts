@@ -26,7 +26,10 @@ export type Action = {
   parts: Part[]
   euros: number
   cost: number
-  checkPrint?: number
+  /** Minutes the printer stays down waiting for outside help (the hand-over step). */
+  wait?: number
+  /** The test print asked for once a fix seems to work (printer Down). */
+  verify?: boolean
   outcomes: Outcome[]
   like?: number[][]
   r?: number[]
@@ -46,13 +49,14 @@ export type CaseSpec = {
   author?: string
   [key: string]: unknown
 }
-export type Settings = { euroMinutes: number; depth: number; recurMinutes: number; verifyMinutes: number }
+export type Settings = { euroMinutes: number; depth: number; recurMinutes: number; verifyMinutes: number; outsideWaitHours: number }
 export type CiteStatus = { status: 'checked' | 'unchecked' | 'not_found'; src?: Source; check?: { at?: string } } & Cite
 export type Support = { status: 'checked' | 'unchecked' | 'not_found' | 'none' | 'exempt'; cites: CiteStatus[]; rejected: unknown[] }
 export type Model = {
   spec: CaseSpec
   settings: Settings
   verify: { label: string; minutes: number } | null
+  verifyAction: Action | null
   symptoms: Map<string, Symptom>
   hyps: Hypothesis[]
   hIndex: Map<string, number>
@@ -65,8 +69,8 @@ export type Model = {
   support: Map<string, Support>
   review: { kind: 'symptom' | 'cause' | 'step'; item: { id: string; label?: string; text?: string; kind?: string }; status: string }[]
 }
-export type TraceEntry = { evidence: Evidence; action: Action; before: number[]; after: number[]; stage?: 'stopgap' }
-export type State = { belief: number[]; used: Set<string>; solved: string | null; stage: 1 | 2; stopgap: string | null; pOpen: number; trace: TraceEntry[] }
+export type TraceEntry = { evidence: Evidence; action: Action; before: number[]; after: number[]; stage?: 'stopgap'; verified?: string; pending?: boolean }
+export type State = { belief: number[]; used: Set<string>; solved: string | null; stage: 1 | 2; stopgap: string | null; pOpen: number; trace: TraceEntry[]; verifying: string | null }
 export type Ranked = {
   action: Action
   expectedCost: number
@@ -100,6 +104,8 @@ export const CAUSE_OPEN: number
 export const NO_RESULT: Record<'unsure' | 'skipped', string>
 
 export function compile(spec: CaseSpec): Model
+export const VERIFY_ID: string
+export function oddsMoves(model: Model, t: TraceEntry | undefined, trace?: TraceEntry[]): { h: Hypothesis; before: number; after: number }[] | null
 export function replay(model: Model, evidence: Evidence[]): State
 export function rank(model: Model, state: State, depth?: number): Ranked[]
 export function explain(model: Model, state: State, ranked: Ranked[], i: number): string[]
