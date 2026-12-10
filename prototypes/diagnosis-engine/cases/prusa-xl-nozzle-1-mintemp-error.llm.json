@@ -1,0 +1,1457 @@
+{
+  "version": 1,
+  "author": "Built by build-graph.mjs on 2026-12-09T21:54 with qwen3.8-27b, deepseek-v4.1-flash-1017.",
+  "case": {
+    "id": "prusa-xl-nozzle-1-mintemp-error",
+    "title": "Nozzle 1 MINTEMP error",
+    "printer": "Prusa XL",
+    "model": "Original Prusa XL",
+    "issue_id": "1c6ddbfb-7f89-495d-858f-c181e60258fe",
+    "summary": "Nozzle 1 MINTEMP error when unloading filament",
+    "printer_status": "degraded"
+  },
+  "hypotheses": [
+    {
+      "id": "thermistor_wiring",
+      "label": "Hotend thermistor wiring",
+      "short": "Thermistor wiring",
+      "why": "The XL MINTEMP article says most often this error is wiring damage or a connection issue on the hotend thermistor cable.",
+      "prior": "very common",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Most often, this error happens due to wiring damage or connection issue on the hotend thermistor cable.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thermistor_failed",
+      "label": "Failed hotend thermistor",
+      "short": "Thermistor failed",
+      "why": "A shorted, open, or pinched thermistor sensor can trigger MINTEMP and may need replacement.",
+      "prior": "common",
+      "cites": [
+        {
+          "source": "W7",
+          "quote": "MINTEMP/MAXTEMP triggers from shorted sensor, open circuit, or pinched cable.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W9",
+          "quote": "You will need to replace the thermistor",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heater_wiring",
+      "label": "Hotend heater wiring",
+      "short": "Heater wiring",
+      "why": "The XL article notes less often the hotend heater wiring and connection can cause this error.",
+      "prior": "occasional",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Less often, it might be caused by the hotend heater wiring and connection.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dwarf_board",
+      "label": "Dwarf board or measuring pad",
+      "short": "Dwarf board",
+      "why": "XL guidance says to check the Dwarf board and measuring pad for debris or connection problems.",
+      "prior": "occasional",
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "Check the Dwarf board where",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "check the measuring pad to make sure it is clean",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ambient_cold",
+      "label": "Ambient temperature too low",
+      "short": "Cold ambient",
+      "why": "MINTEMP can trigger if the nozzle reads below 15 °C, so a cold or unstable room can cause it.",
+      "prior": "rare",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "nozzle temperature goes below 15 ºC",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "ambient temperature where the printer is is stable and above 18 ºC",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "filament_blob",
+      "label": "Filament blob or jam damaging thermistor",
+      "short": "Filament blob",
+      "why": "A filament blob or jam can break thermistor wires and leave the controller unable to read temperature.",
+      "prior": "rare",
+      "cites": [
+        {
+          "source": "W9",
+          "quote": "tumor broke the wires from the thermistor in the heating block",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "firmware_setting",
+      "label": "Wrong thermistor type or firmware setting",
+      "short": "Firmware setting",
+      "why": "A wrong thermistor type in firmware can produce incorrect temperature readings and MINTEMP.",
+      "prior": "rare",
+      "cites": [
+        {
+          "source": "W7",
+          "quote": "wrong type in firmware",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "power_supply",
+      "label": "Power supply or MOSFET fault",
+      "short": "Power/MOSFET",
+      "why": "A failing 24V supply or MOSFET can disturb heater and sensor operation and cause temperature errors.",
+      "prior": "very rare",
+      "cites": [
+        {
+          "source": "W7",
+          "quote": "Failing 24V supply/MOSFET",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Unknown cause",
+      "short": "Unknown cause",
+      "why": "No specific known cause remains after the listed possibilities.",
+      "prior": "occasional",
+      "cites": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "reproduce_unload_nozzle1",
+      "kind": "test",
+      "label": "Reproduce unload from nozzle 1",
+      "short": "Reproduce unload",
+      "howto": "With the printer at normal room temperature, command an unload from nozzle 1 and watch the nozzle 1 temperature reading and error screen.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Extruder Mintemp error #17208 (XL)",
+          "url": "https://help.prusa3d.com/article/extruder-mintemp-error-17208-xl_395857"
+        }
+      ],
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "tried to unload filament from nozzle 1"
+        },
+        {
+          "source": "I0",
+          "quote": "it showed a MINTEMP error"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "mintemp",
+          "label": "MINTEMP appears"
+        },
+        {
+          "id": "no_error",
+          "label": "No error"
+        },
+        {
+          "id": "other_error",
+          "label": "Other error"
+        }
+      ],
+      "expect": {
+        "default": {
+          "mintemp": "sometimes",
+          "no_error": "about half",
+          "other_error": "rarely"
+        },
+        "thermistor_wiring": {
+          "mintemp": "almost always",
+          "no_error": "rarely",
+          "other_error": "rarely"
+        },
+        "thermistor_failed": {
+          "mintemp": "usually",
+          "no_error": "sometimes",
+          "other_error": "rarely"
+        },
+        "heater_wiring": {
+          "mintemp": "sometimes",
+          "no_error": "about half",
+          "other_error": "sometimes"
+        },
+        "dwarf_board": {
+          "mintemp": "sometimes",
+          "no_error": "about half",
+          "other_error": "sometimes"
+        },
+        "ambient_cold": {
+          "mintemp": "sometimes",
+          "no_error": "about half",
+          "other_error": "rarely"
+        },
+        "filament_blob": {
+          "mintemp": "usually",
+          "no_error": "sometimes",
+          "other_error": "rarely"
+        },
+        "firmware_setting": {
+          "mintemp": "sometimes",
+          "no_error": "about half",
+          "other_error": "sometimes"
+        },
+        "power_supply": {
+          "mintemp": "sometimes",
+          "no_error": "about half",
+          "other_error": "sometimes"
+        }
+      }
+    },
+    {
+      "id": "inspect_thermistor_wiring_nozzle1",
+      "kind": "test",
+      "label": "Inspect nozzle 1 thermistor wiring",
+      "short": "Inspect wiring",
+      "howto": "Power off and visually inspect the nozzle 1 hotend thermistor cable, connector, and strain relief for cuts, pinching, or loose seating.",
+      "who": "anyone",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Extruder Mintemp error #17208 (XL)",
+          "url": "https://help.prusa3d.com/article/extruder-mintemp-error-17208-xl_395857"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "wiring damage or connection issue on the hotend thermistor cable",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "damaged_or_loose",
+          "label": "Damaged or loose"
+        },
+        {
+          "id": "intact",
+          "label": "Intact"
+        },
+        {
+          "id": "unclear",
+          "label": "Unclear"
+        }
+      ],
+      "expect": {
+        "default": {
+          "damaged_or_loose": "sometimes",
+          "intact": "about half",
+          "unclear": "sometimes"
+        },
+        "thermistor_wiring": {
+          "damaged_or_loose": "almost always",
+          "intact": "rarely",
+          "unclear": "sometimes"
+        },
+        "thermistor_failed": {
+          "damaged_or_loose": "sometimes",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "heater_wiring": {
+          "damaged_or_loose": "sometimes",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "dwarf_board": {
+          "damaged_or_loose": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "ambient_cold": {
+          "damaged_or_loose": "almost never",
+          "intact": "almost always",
+          "unclear": "rarely"
+        },
+        "filament_blob": {
+          "damaged_or_loose": "usually",
+          "intact": "sometimes",
+          "unclear": "sometimes"
+        },
+        "firmware_setting": {
+          "damaged_or_loose": "almost never",
+          "intact": "almost always",
+          "unclear": "rarely"
+        },
+        "power_supply": {
+          "damaged_or_loose": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        }
+      }
+    },
+    {
+      "id": "wiggle_thermistor_cable",
+      "kind": "test",
+      "label": "Wiggle nozzle 1 thermistor cable",
+      "short": "Wiggle cable",
+      "howto": "With the printer powered and showing temperature, gently wiggle the thermistor cable and connector while watching nozzle 1 temperature for jumps or MINTEMP.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "MINTEMP error and MINTEMP BED",
+          "url": "https://help.prusa3d.com/article/mintemp-error-and-mintemp-bed_2169"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W8",
+          "quote": "a good way to test the cable of the thermistor is to simply wiggle it",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "temp_changes",
+          "label": "Temperature changes"
+        },
+        {
+          "id": "stable",
+          "label": "Temperature stable"
+        },
+        {
+          "id": "error",
+          "label": "MINTEMP appears"
+        }
+      ],
+      "expect": {
+        "default": {
+          "temp_changes": "sometimes",
+          "stable": "about half",
+          "error": "rarely"
+        },
+        "thermistor_wiring": {
+          "temp_changes": "usually",
+          "stable": "rarely",
+          "error": "sometimes"
+        },
+        "thermistor_failed": {
+          "temp_changes": "sometimes",
+          "stable": "sometimes",
+          "error": "sometimes"
+        },
+        "heater_wiring": {
+          "temp_changes": "sometimes",
+          "stable": "usually",
+          "error": "rarely"
+        },
+        "dwarf_board": {
+          "temp_changes": "sometimes",
+          "stable": "usually",
+          "error": "rarely"
+        },
+        "ambient_cold": {
+          "temp_changes": "almost never",
+          "stable": "almost always",
+          "error": "almost never"
+        },
+        "filament_blob": {
+          "temp_changes": "sometimes",
+          "stable": "sometimes",
+          "error": "sometimes"
+        },
+        "firmware_setting": {
+          "temp_changes": "rarely",
+          "stable": "usually",
+          "error": "rarely"
+        },
+        "power_supply": {
+          "temp_changes": "rarely",
+          "stable": "usually",
+          "error": "rarely"
+        }
+      }
+    },
+    {
+      "id": "measure_thermistor_resistance",
+      "kind": "test",
+      "label": "Measure nozzle 1 thermistor resistance",
+      "short": "Measure resistance",
+      "howto": "Power off, disconnect the thermistor, and measure resistance across it with a multimeter; compare to the expected room-temperature value for the XL thermistor.",
+      "who": "manager",
+      "minutes": 15,
+      "euros": 0,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "3D printer extruder heating failed",
+          "url": "https://whizz-tech.com/support/printers/3d-printer-extruder-heating-failed-fix"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W7",
+          "quote": "sensor resistance test",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "open_or_short",
+          "label": "Open or shorted"
+        },
+        {
+          "id": "plausible",
+          "label": "Plausible value"
+        },
+        {
+          "id": "unstable",
+          "label": "Unstable reading"
+        }
+      ],
+      "expect": {
+        "default": {
+          "open_or_short": "sometimes",
+          "plausible": "about half",
+          "unstable": "sometimes"
+        },
+        "thermistor_failed": {
+          "open_or_short": "usually",
+          "plausible": "rarely",
+          "unstable": "sometimes"
+        },
+        "thermistor_wiring": {
+          "open_or_short": "sometimes",
+          "plausible": "sometimes",
+          "unstable": "sometimes"
+        },
+        "heater_wiring": {
+          "open_or_short": "rarely",
+          "plausible": "usually",
+          "unstable": "rarely"
+        },
+        "dwarf_board": {
+          "open_or_short": "rarely",
+          "plausible": "usually",
+          "unstable": "rarely"
+        },
+        "ambient_cold": {
+          "open_or_short": "almost never",
+          "plausible": "almost always",
+          "unstable": "rarely"
+        },
+        "filament_blob": {
+          "open_or_short": "sometimes",
+          "plausible": "sometimes",
+          "unstable": "sometimes"
+        },
+        "firmware_setting": {
+          "open_or_short": "almost never",
+          "plausible": "almost always",
+          "unstable": "rarely"
+        },
+        "power_supply": {
+          "open_or_short": "rarely",
+          "plausible": "usually",
+          "unstable": "rarely"
+        }
+      }
+    },
+    {
+      "id": "check_ambient_temperature",
+      "kind": "test",
+      "label": "Check room temperature at printer",
+      "short": "Room temp",
+      "howto": "Measure the air temperature near the printer and confirm it is stable and above 18 °C before starting a print or unload.",
+      "who": "anyone",
+      "minutes": 2,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Hotend mintemp error #36208 (INDX)",
+          "url": "https://help.prusa3d.com/article/hotend-mintemp-error-36208-indx_1088792"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "ambient temperature where the printer is is stable and above 18 ºC",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "below_15",
+          "label": "Below 15 °C"
+        },
+        {
+          "id": "15_to_18",
+          "label": "15 to 18 °C"
+        },
+        {
+          "id": "above_18",
+          "label": "Above 18 °C"
+        }
+      ],
+      "expect": {
+        "default": {
+          "below_15": "rarely",
+          "15_to_18": "sometimes",
+          "above_18": "usually"
+        },
+        "ambient_cold": {
+          "below_15": "usually",
+          "15_to_18": "sometimes",
+          "above_18": "rarely"
+        },
+        "thermistor_wiring": {
+          "below_15": "almost never",
+          "15_to_18": "rarely",
+          "above_18": "almost always"
+        },
+        "thermistor_failed": {
+          "below_15": "almost never",
+          "15_to_18": "rarely",
+          "above_18": "almost always"
+        },
+        "heater_wiring": {
+          "below_15": "almost never",
+          "15_to_18": "rarely",
+          "above_18": "almost always"
+        },
+        "dwarf_board": {
+          "below_15": "almost never",
+          "15_to_18": "rarely",
+          "above_18": "almost always"
+        },
+        "filament_blob": {
+          "below_15": "almost never",
+          "15_to_18": "rarely",
+          "above_18": "almost always"
+        },
+        "firmware_setting": {
+          "below_15": "almost never",
+          "15_to_18": "rarely",
+          "above_18": "almost always"
+        },
+        "power_supply": {
+          "below_15": "almost never",
+          "15_to_18": "rarely",
+          "above_18": "almost always"
+        }
+      }
+    },
+    {
+      "id": "swap_nozzle_or_printhead",
+      "kind": "test",
+      "label": "Swap to another nozzle or printhead",
+      "short": "Swap nozzle",
+      "howto": "Park nozzle 1 and pick up another nozzle or printhead, then repeat the unload and see whether the MINTEMP follows the nozzle or the printhead.",
+      "who": "anyone",
+      "minutes": 15,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Hotend mintemp error #36208 (INDX)",
+          "url": "https://help.prusa3d.com/article/hotend-mintemp-error-36208-indx_1088792"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "Try parking the current nozzle and pick up another nozzle",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "follows_printhead",
+          "label": "Follows printhead"
+        },
+        {
+          "id": "only_nozzle1",
+          "label": "Only nozzle 1"
+        },
+        {
+          "id": "no_error",
+          "label": "No error"
+        }
+      ],
+      "expect": {
+        "default": {
+          "follows_printhead": "sometimes",
+          "only_nozzle1": "about half",
+          "no_error": "sometimes"
+        },
+        "dwarf_board": {
+          "follows_printhead": "usually",
+          "only_nozzle1": "sometimes",
+          "no_error": "rarely"
+        },
+        "thermistor_wiring": {
+          "follows_printhead": "rarely",
+          "only_nozzle1": "usually",
+          "no_error": "sometimes"
+        },
+        "thermistor_failed": {
+          "follows_printhead": "rarely",
+          "only_nozzle1": "usually",
+          "no_error": "sometimes"
+        },
+        "heater_wiring": {
+          "follows_printhead": "rarely",
+          "only_nozzle1": "usually",
+          "no_error": "sometimes"
+        },
+        "ambient_cold": {
+          "follows_printhead": "rarely",
+          "only_nozzle1": "sometimes",
+          "no_error": "usually"
+        },
+        "filament_blob": {
+          "follows_printhead": "rarely",
+          "only_nozzle1": "usually",
+          "no_error": "sometimes"
+        },
+        "firmware_setting": {
+          "follows_printhead": "sometimes",
+          "only_nozzle1": "sometimes",
+          "no_error": "sometimes"
+        },
+        "power_supply": {
+          "follows_printhead": "sometimes",
+          "only_nozzle1": "sometimes",
+          "no_error": "sometimes"
+        }
+      }
+    },
+    {
+      "id": "inspect_dwarf_board",
+      "kind": "test",
+      "label": "Inspect Dwarf board and measuring pad",
+      "short": "Dwarf board",
+      "howto": "Power off, open the printhead area, and check the Dwarf board connector and measuring pad for debris, damage, or loose seating.",
+      "who": "manager",
+      "minutes": 20,
+      "euros": 0,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Heatbreak Mintemp error #17211 (XL)",
+          "url": "https://help.prusa3d.com/ja/article/heatbreak-mintemp-error-17211-xl_403756"
+        },
+        {
+          "title": "Hotend mintemp error #36208 (INDX)",
+          "url": "https://help.prusa3d.com/article/hotend-mintemp-error-36208-indx_1088792"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "Check the Dwarf board where",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "check the measuring pad to make sure it is clean",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "debris_or_loose",
+          "label": "Debris or loose"
+        },
+        {
+          "id": "clean_seated",
+          "label": "Clean and seated"
+        },
+        {
+          "id": "damage",
+          "label": "Damage visible"
+        }
+      ],
+      "expect": {
+        "default": {
+          "debris_or_loose": "sometimes",
+          "clean_seated": "about half",
+          "damage": "rarely"
+        },
+        "dwarf_board": {
+          "debris_or_loose": "usually",
+          "clean_seated": "rarely",
+          "damage": "sometimes"
+        },
+        "thermistor_wiring": {
+          "debris_or_loose": "sometimes",
+          "clean_seated": "usually",
+          "damage": "rarely"
+        },
+        "thermistor_failed": {
+          "debris_or_loose": "rarely",
+          "clean_seated": "usually",
+          "damage": "rarely"
+        },
+        "heater_wiring": {
+          "debris_or_loose": "rarely",
+          "clean_seated": "usually",
+          "damage": "rarely"
+        },
+        "ambient_cold": {
+          "debris_or_loose": "almost never",
+          "clean_seated": "almost always",
+          "damage": "almost never"
+        },
+        "filament_blob": {
+          "debris_or_loose": "sometimes",
+          "clean_seated": "sometimes",
+          "damage": "sometimes"
+        },
+        "firmware_setting": {
+          "debris_or_loose": "almost never",
+          "clean_seated": "almost always",
+          "damage": "almost never"
+        },
+        "power_supply": {
+          "debris_or_loose": "rarely",
+          "clean_seated": "usually",
+          "damage": "rarely"
+        }
+      }
+    },
+    {
+      "id": "check_heater_wiring",
+      "kind": "test",
+      "label": "Inspect nozzle 1 heater wiring",
+      "short": "Heater wiring",
+      "howto": "Power off and inspect the hotend heater cartridge wiring and connector on nozzle 1 for damage, looseness, or pinching.",
+      "who": "anyone",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Extruder Mintemp error #17208 (XL)",
+          "url": "https://help.prusa3d.com/article/extruder-mintemp-error-17208-xl_395857"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "hotend heater wiring and connection",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "damaged",
+          "label": "Damaged"
+        },
+        {
+          "id": "intact",
+          "label": "Intact"
+        },
+        {
+          "id": "unclear",
+          "label": "Unclear"
+        }
+      ],
+      "expect": {
+        "default": {
+          "damaged": "sometimes",
+          "intact": "about half",
+          "unclear": "sometimes"
+        },
+        "heater_wiring": {
+          "damaged": "usually",
+          "intact": "rarely",
+          "unclear": "sometimes"
+        },
+        "thermistor_wiring": {
+          "damaged": "sometimes",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "thermistor_failed": {
+          "damaged": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "dwarf_board": {
+          "damaged": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "ambient_cold": {
+          "damaged": "almost never",
+          "intact": "almost always",
+          "unclear": "rarely"
+        },
+        "filament_blob": {
+          "damaged": "sometimes",
+          "intact": "sometimes",
+          "unclear": "sometimes"
+        },
+        "firmware_setting": {
+          "damaged": "almost never",
+          "intact": "almost always",
+          "unclear": "rarely"
+        },
+        "power_supply": {
+          "damaged": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        }
+      }
+    },
+    {
+      "id": "check_firmware_thermistor_type",
+      "kind": "test",
+      "label": "Check firmware thermistor type",
+      "short": "Firmware type",
+      "howto": "In the printer firmware, verify the selected thermistor type matches the XL hotend thermistor and that firmware is current.",
+      "who": "manager",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "3D printer extruder heating failed",
+          "url": "https://whizz-tech.com/support/printers/3d-printer-extruder-heating-failed-fix"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W7",
+          "quote": "wrong type in firmware",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "correct",
+          "label": "Correct setting"
+        },
+        {
+          "id": "wrong",
+          "label": "Wrong setting"
+        },
+        {
+          "id": "unknown",
+          "label": "Cannot verify"
+        }
+      ],
+      "expect": {
+        "default": {
+          "correct": "usually",
+          "wrong": "rarely",
+          "unknown": "sometimes"
+        },
+        "firmware_setting": {
+          "correct": "rarely",
+          "wrong": "usually",
+          "unknown": "sometimes"
+        },
+        "thermistor_wiring": {
+          "correct": "almost always",
+          "wrong": "almost never",
+          "unknown": "rarely"
+        },
+        "thermistor_failed": {
+          "correct": "almost always",
+          "wrong": "almost never",
+          "unknown": "rarely"
+        },
+        "heater_wiring": {
+          "correct": "almost always",
+          "wrong": "almost never",
+          "unknown": "rarely"
+        },
+        "dwarf_board": {
+          "correct": "almost always",
+          "wrong": "almost never",
+          "unknown": "rarely"
+        },
+        "ambient_cold": {
+          "correct": "almost always",
+          "wrong": "almost never",
+          "unknown": "rarely"
+        },
+        "filament_blob": {
+          "correct": "almost always",
+          "wrong": "almost never",
+          "unknown": "rarely"
+        },
+        "power_supply": {
+          "correct": "almost always",
+          "wrong": "almost never",
+          "unknown": "rarely"
+        }
+      }
+    },
+    {
+      "id": "replace_hotend_thermistor",
+      "kind": "fix",
+      "label": "Replace nozzle 1 hotend thermistor",
+      "short": "Replace thermistor",
+      "howto": "Replace the nozzle 1 hotend thermistor and its cable with a known-good XL thermistor, routing it clear of pinch points.",
+      "who": "manager",
+      "minutes": 45,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Mintemp error, and changing the hotend thermistor help?",
+          "url": "https://forum.prusa3d.com/forum/prusa-core-one-hardware-firmware-and-software-help/mintemp-error-and-changing-the-hotend-thermistor-help?language=en"
+        },
+        {
+          "title": "Filament filled and clogged whole space around an extruder and jammed",
+          "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk2-s-others-archive/filament-filled-and-clogged-whole-space-around-an-extruder-and-jammed-cannot-detach-mintemp-error-cannot-melt"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W9",
+          "quote": "You will need to replace the thermistor",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W5",
+          "quote": "Original Prusa Hotend Thermistor XL",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "thermistor_wiring": "likely",
+        "thermistor_failed": "almost surely",
+        "heater_wiring": "no",
+        "dwarf_board": "no",
+        "ambient_cold": "no",
+        "filament_blob": "maybe",
+        "firmware_setting": "no",
+        "power_supply": "no",
+        "other": "maybe"
+      },
+      "parts": [
+        {
+          "name": "Hotend thermistor (nozzle 1)",
+          "euros": 20,
+          "days": null
+        }
+      ]
+    },
+    {
+      "id": "reseat_repair_thermistor_connector",
+      "kind": "fix",
+      "label": "Reseat or repair thermistor connector",
+      "short": "Reseat connector",
+      "howto": "Reseat the nozzle 1 thermistor connector and repair any damaged cable or strain relief; then restart and test.",
+      "who": "manager",
+      "minutes": 20,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Extruder Mintemp error #17208 (XL)",
+          "url": "https://help.prusa3d.com/article/extruder-mintemp-error-17208-xl_395857"
+        },
+        {
+          "title": "MINTEMP error and MINTEMP BED",
+          "url": "https://help.prusa3d.com/article/mintemp-error-and-mintemp-bed_2169"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "connection issue on the hotend thermistor cable",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "thermistor_wiring": "likely",
+        "thermistor_failed": "maybe",
+        "heater_wiring": "no",
+        "dwarf_board": "maybe",
+        "ambient_cold": "no",
+        "filament_blob": "maybe",
+        "firmware_setting": "no",
+        "power_supply": "no",
+        "other": "maybe"
+      }
+    },
+    {
+      "id": "replace_heater_or_wiring",
+      "kind": "fix",
+      "label": "Replace hotend heater or wiring",
+      "short": "Replace heater",
+      "howto": "Replace the nozzle 1 hotend heater cartridge or repair its wiring and connector if inspection shows damage.",
+      "who": "manager",
+      "minutes": 40,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Extruder Mintemp error #17208 (XL)",
+          "url": "https://help.prusa3d.com/article/extruder-mintemp-error-17208-xl_395857"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "hotend heater wiring and connection",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "thermistor_wiring": "no",
+        "thermistor_failed": "no",
+        "heater_wiring": "likely",
+        "dwarf_board": "no",
+        "ambient_cold": "no",
+        "filament_blob": "maybe",
+        "firmware_setting": "no",
+        "power_supply": "maybe",
+        "other": "maybe"
+      },
+      "parts": [
+        {
+          "name": "Hotend heater or its wiring",
+          "euros": 25,
+          "days": null
+        }
+      ]
+    },
+    {
+      "id": "clean_dwarf_board",
+      "kind": "fix",
+      "label": "Clean Dwarf board measuring pad",
+      "short": "Clean pad",
+      "howto": "Clean any debris from the Dwarf board measuring pad and reseat the board connector, then retest nozzle 1.",
+      "who": "manager",
+      "minutes": 20,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Hotend mintemp error #36208 (INDX)",
+          "url": "https://help.prusa3d.com/article/hotend-mintemp-error-36208-indx_1088792"
+        },
+        {
+          "title": "Heatbreak Mintemp error #17211 (XL)",
+          "url": "https://help.prusa3d.com/ja/article/heatbreak-mintemp-error-17211-xl_403756"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "check the measuring pad to make sure it is clean",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "thermistor_wiring": "maybe",
+        "thermistor_failed": "no",
+        "heater_wiring": "no",
+        "dwarf_board": "likely",
+        "ambient_cold": "no",
+        "filament_blob": "maybe",
+        "firmware_setting": "no",
+        "power_supply": "no",
+        "other": "maybe"
+      }
+    },
+    {
+      "id": "warm_ambient",
+      "kind": "fix",
+      "label": "Warm and stabilize printer area",
+      "short": "Warm area",
+      "howto": "Move the printer or heat the room so ambient temperature is stable and above 18 °C, then retest.",
+      "who": "anyone",
+      "minutes": 30,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Hotend mintemp error #36208 (INDX)",
+          "url": "https://help.prusa3d.com/article/hotend-mintemp-error-36208-indx_1088792"
+        },
+        {
+          "title": "Extruder Mintemp error #17208 (XL)",
+          "url": "https://help.prusa3d.com/article/extruder-mintemp-error-17208-xl_395857"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "ambient temperature where the printer is is stable and above 18 ºC",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "thermistor_wiring": "no",
+        "thermistor_failed": "no",
+        "heater_wiring": "no",
+        "dwarf_board": "no",
+        "ambient_cold": "almost surely",
+        "filament_blob": "no",
+        "firmware_setting": "no",
+        "power_supply": "no",
+        "other": "maybe"
+      }
+    },
+    {
+      "id": "clear_filament_blob",
+      "kind": "fix",
+      "label": "Clear filament blob and inspect wires",
+      "short": "Clear blob",
+      "howto": "Heat or carefully remove any filament blob around nozzle 1, inspect the thermistor and heater wires, and replace damaged parts.",
+      "who": "manager",
+      "minutes": 45,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Filament filled and clogged whole space around an extruder and jammed",
+          "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk2-s-others-archive/filament-filled-and-clogged-whole-space-around-an-extruder-and-jammed-cannot-detach-mintemp-error-cannot-melt"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W9",
+          "quote": "tumor broke the wires from the thermistor in the heating block",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "thermistor_wiring": "maybe",
+        "thermistor_failed": "maybe",
+        "heater_wiring": "maybe",
+        "dwarf_board": "no",
+        "ambient_cold": "no",
+        "filament_blob": "likely",
+        "firmware_setting": "no",
+        "power_supply": "no",
+        "other": "maybe"
+      },
+      "parts": [
+        {
+          "name": "Parts",
+          "euros": 10,
+          "days": null
+        }
+      ]
+    }
+  ],
+  "symptoms": [
+    {
+      "id": "nozzle1_mintemp",
+      "scope": "case",
+      "text": "Nozzle 1 MINTEMP error.",
+      "short": "MINTEMP error",
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "Nozzle 1 MINTEMP error."
+        }
+      ]
+    },
+    {
+      "id": "error_during_unload",
+      "scope": "case",
+      "text": "MINTEMP error appeared while unloading filament from nozzle 1.",
+      "short": "Unload filament",
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "When Karyn tried to unload filament from nozzle 1"
+        },
+        {
+          "source": "I0",
+          "quote": "it showed a MINTEMP error"
+        }
+      ]
+    },
+    {
+      "id": "xl_extruder_mintemp",
+      "scope": "model",
+      "text": "Extruder MINTEMP error #17208 (XL) occurs when nozzle temperature goes below 15 ºC.",
+      "short": "XL MINTEMP",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "nozzle temperature goes below 15 ºC",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "xl_heatbreak_mintemp",
+      "scope": "model",
+      "text": "Heatbreak MINTEMP error #17211 (XL) occurs when heatbreak temperature measures less than 5 °C.",
+      "short": "Heatbreak MINTEMP",
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "heatbreak temperature measures less than 5 °C",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "xl_mintemp_printhead",
+      "scope": "model",
+      "text": "MINTEMP print head #XX208 is a known XL MINTEMP code.",
+      "short": "Printhead MINTEMP",
+      "cites": [
+        {
+          "source": "W3",
+          "quote": "XL MINTEMP print head `#XX208`",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "action": "reproduce_unload_nozzle1",
+      "outcome": "mintemp",
+      "symptom": "nozzle1_mintemp",
+      "source": "I0"
+    }
+  ],
+  "sources": [
+    {
+      "id": "I0",
+      "type": "log",
+      "title": "Issue: Nozzle 1 MINTEMP error",
+      "text": "Nozzle 1 MINTEMP error. When Karyn tried to unload filament from nozzle 1, it showed a MINTEMP error."
+    },
+    {
+      "id": "LAB1",
+      "type": "lab",
+      "title": "Lab printers, 2026-12-09 (from the app's database)",
+      "text": "Prusa 1, Prusa i3 MK3S+, down. Prusa XL, Original Prusa XL, degraded. Prusa 2, Prusa i3 MK3S+, down. Prusa 3, Prusa i3 MK3S+, ok. Creality 1, Ender-3 V3 SE, degraded. Creality 2, Ender-3 V3 SE, ok."
+    },
+    {
+      "id": "W1",
+      "type": "web",
+      "title": "Extruder Mintemp error #17208 (XL) | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/article/extruder-mintemp-error-17208-xl_395857",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W2",
+      "type": "web",
+      "title": "Troubleshooting - Original Prusa XL | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/product/xl/rozwiazywanie-problemow_194"
+    },
+    {
+      "id": "W3",
+      "type": "web",
+      "title": "MINTEMP and MAXTEMP Errors on 3D Printers: Fixes | PrintPal Wiki",
+      "url": "https://printpal.io/wiki/mintemp-maxtemp-thermistor-errors",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W4",
+      "type": "web",
+      "title": "Hotend mintemp error #36208 (INDX) | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/article/hotend-mintemp-error-36208-indx_1088792",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W5",
+      "type": "web",
+      "title": "Mintemp error, and changing the hotend thermistor help? – Hardware, firmware and software help – Prusa3D Forum",
+      "url": "https://forum.prusa3d.com/forum/prusa-core-one-hardware-firmware-and-software-help/mintemp-error-and-changing-the-hotend-thermistor-help?language=en",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W6",
+      "type": "web",
+      "title": "Heatbreak Mintemp error #17211 (XL) | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/ja/article/heatbreak-mintemp-error-17211-xl_403756",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W7",
+      "type": "web",
+      "title": "3D printer “Extruder Heating Failed” — causes & quick fix",
+      "url": "https://whizz-tech.com/support/printers/3d-printer-extruder-heating-failed-fix",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W8",
+      "type": "web",
+      "title": "MINTEMP error and MINTEMP BED | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/article/mintemp-error-and-mintemp-bed_2169",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W9",
+      "type": "web",
+      "title": "Filament filled and clogged whole space around an extruder and jammed (cannot detach) + MINTEMP error (cannot melt) – Others (Archive) – Prusa3D Forum",
+      "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk2-s-others-archive/filament-filled-and-clogged-whole-space-around-an-extruder-and-jammed-cannot-detach-mintemp-error-cannot-melt",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W10",
+      "type": "web",
+      "title": "Printer troubleshooting | Prusa Knowledge Base",
+      "url": "http://help.prusa3d.com/category/printer-troubleshooting_227"
+    },
+    {
+      "id": "W11",
+      "type": "web",
+      "title": "Hotend mintemp error #28208 (MK3.5S) #23208 (MK3.5) | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/article/hotend-mintemp-error-28208-mk3-5s-23208-mk3-5_656789"
+    }
+  ]
+}

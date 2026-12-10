@@ -1,0 +1,1447 @@
+{
+  "version": 1,
+  "author": "Hand-written by Claude from the real log (2026-12-09), standing in for the LLM pipeline. Probabilities are words, turned into numbers by engine.mjs. Web quotes are checked against the pages by check-sources.mjs. Stopgaps vs cures added by hand on 2026-12-09: a mechanism (the clog) with four underlying causes, \"for_now\" on the clog-clearing fixes.",
+  "case": {
+    "id": "prusa2-skipping",
+    "title": "Skipping extruder gear",
+    "printer": "Prusa 2",
+    "model": "Prusa i3 MK3S+",
+    "issue_id": "a1e6ba5f-03e9-4dc3-88c8-7ed6639884a6",
+    "summary": "The extruder gear skips (clicks) while printing, worst on the purge line. First seen 2026-11-04.",
+    "printer_status": "down"
+  },
+  "sources": [
+    {
+      "id": "I0",
+      "type": "log",
+      "title": "Issue: Skipping extruder gear",
+      "text": "Skipping extruder gear. First observed Novermber 4th, 2026."
+    },
+    {
+      "id": "L1",
+      "type": "log",
+      "title": "Tried, 2026-12-09 15:17",
+      "text": "1. many cold pulls\n2. disassembling extruder and:\n   1. cleaning gears (they looked clean)\n   2. checking alignment (they were aligned)\n   3. checking grub screw on extruder gear (it was tight)\n   4. checking filament sensor (looked fine, working well)\n3. adjusting z-offset (no effect)\n4. changed nozzle (no effect)"
+    },
+    {
+      "id": "L2",
+      "type": "log",
+      "title": "Note, 2026-12-09 15:21",
+      "text": "1. extrudes fine in air --> suggests z-height issue?\n2. skips when printing on bed; most extreme on purge layer\n3. weird stringy tip when unloading filament\n     - even on air extrusion\n     - unclear where this could come from"
+    },
+    {
+      "id": "LAB1",
+      "type": "lab",
+      "title": "Lab printers and their issues, 2026-12-09 (summary of the app's database)",
+      "text": "Prusa 1, Prusa i3 MK3S+, down: open issue about a Z-leveling error and ERR: MINTEMP BED. Prusa 2, Prusa i3 MK3S+, down: this issue is its only logged issue. Prusa 3, Prusa i3 MK3S+, ok: no issues logged. Prusa XL, degraded: nozzle 1 MINTEMP error. Creality 1, Ender-3 V3 SE, degraded. Creality 2, Ender-3 V3 SE, ok."
+    },
+    {
+      "id": "W1",
+      "type": "web",
+      "title": "Extruder noises (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/extruder-noises_2013",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W2",
+      "type": "web",
+      "title": "Idler screw tension (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/idler-screw-tension_177367",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W3",
+      "type": "web",
+      "title": "Extrusion stopped mid-print (Heat creep) (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/extrusion-stopped-mid-print-heat-creep_1948",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W4",
+      "type": "web",
+      "title": "Clogged nozzle/hotend (MK3.5/S, MK3S+, MK2.5S) (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/clogged-nozzle-hotend-mk3-5-s-mk3s-mk2-5s_2008",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W5",
+      "type": "web",
+      "title": "Cold pull (MK3/S/+, MK2.5/S, MK3.5/S) (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/cold-pull-mk3s-mk2-5s_2075",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W6",
+      "type": "web",
+      "title": "Under-extrusion (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/under-extrusion_2007",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W7",
+      "type": "web",
+      "title": "First layer issues (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/first-layer-issues_1804",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W8",
+      "type": "web",
+      "title": "MK3 Series Hotend Guide (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/mk3-series-hotend-guide_1810",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W9",
+      "type": "web",
+      "title": "How to replace a hotend PTFE tube (MK3S+/MK3S/MK2.5S/MMU2S) (Prusa guide)",
+      "url": "https://help.prusa3d.com/guide/how-to-replace-a-hotend-ptfe-tube-mk3s-mk3s-mk2-5s-mmu2s_21664",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W10",
+      "type": "web",
+      "title": "How to replace a heatbreak/heatsink/heaterblock (MK3S+/MK3S/MK2.5S/MMU2S) (Prusa guide)",
+      "url": "https://help.prusa3d.com/guide/how-to-replace-a-heatbreak-heatsink-heaterblock-mk3s-mk3s-mk2-5s-mmu2s_16104",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W11",
+      "type": "web",
+      "title": "Under-extrusion: preventing extrusion problems (Prusa Knowledge Base)",
+      "url": "https://help.prusa3d.com/article/fn0oiarvey-extrusion-problems-prevention",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    }
+  ],
+  "symptoms": [
+    {
+      "id": "s_skip",
+      "scope": "case",
+      "presenting": true,
+      "text": "Extruder gear skips / clicks while printing",
+      "short": "Gear skips",
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "Skipping extruder gear"
+        }
+      ]
+    },
+    {
+      "id": "s_air",
+      "scope": "case",
+      "text": "Extrudes fine in the air",
+      "short": "Fine in air",
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "extrudes fine in air"
+        }
+      ]
+    },
+    {
+      "id": "s_purge",
+      "scope": "case",
+      "text": "Skips most on the purge line (first layer)",
+      "short": "Worst on purge line",
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "skips when printing on bed; most extreme on purge layer"
+        }
+      ]
+    },
+    {
+      "id": "s_tip",
+      "scope": "case",
+      "text": "Stringy tip on the filament after unloading, even after extruding in air",
+      "short": "Stringy tip",
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "weird stringy tip when unloading filament"
+        }
+      ]
+    },
+    {
+      "id": "s_gears",
+      "scope": "case",
+      "text": "Gears clean and aligned, grub screw tight, filament sensor fine",
+      "short": "Gears OK",
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "cleaning gears (they looked clean)"
+        },
+        {
+          "source": "L1",
+          "quote": "checking grub screw on extruder gear (it was tight)"
+        }
+      ]
+    },
+    {
+      "id": "s_tries",
+      "scope": "case",
+      "text": "Cold pulls, Z-offset change and a new nozzle made no difference",
+      "short": "3 fixes failed",
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "adjusting z-offset (no effect)"
+        },
+        {
+          "source": "L1",
+          "quote": "changed nozzle (no effect)"
+        }
+      ]
+    },
+    {
+      "id": "s_model_ptfe",
+      "scope": "model",
+      "text": "MK3S+: a clog can sit in the PTFE tube, and a PTFE tube not secured by its collet can cause clogging",
+      "short": "PTFE tube clogs",
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "The clog might be located in the PTFE tube (inserted in the heatsink)",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "Failure to secure the PTFE tube can cause clogging.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_model_idler",
+      "scope": "model",
+      "text": "Prusa: idler tension must be neither too tight nor too loose; too loose and the pulley can't grab the filament",
+      "short": "Idler tension matters",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Their tension must be accurate (neither too tight nor too loose).",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W2",
+          "quote": "If too loose the pulley will not be able to \"grab\" the filament",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_model_heatcreep",
+      "scope": "model",
+      "text": "Prusa: heat creep is usually not the most probable explanation for a clog",
+      "short": "Heat creep is rare",
+      "cites": [
+        {
+          "source": "W3",
+          "quote": "most often than not, it is not the most probable explanation",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "h_ptfe",
+      "label": "PTFE tube in the heatbreak worn or not secured",
+      "short": "PTFE tube",
+      "prior": "common",
+      "why": "Prusa names the PTFE tube as a place where clogs sit, and an unsecured tube as a cause of clogging. That a gap there also gives stringy unload tips is general knowledge, not from a source.",
+      "factors": [
+        {
+          "symptom": "s_model_ptfe",
+          "effect": "raises",
+          "why": "Named by Prusa for this model"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "The clog might be located in the PTFE tube (inserted in the heatsink)",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "Failure to secure the PTFE tube can cause clogging.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "via": "m_clog"
+    },
+    {
+      "id": "h_idler",
+      "label": "Idler tension too low",
+      "short": "Idler tension",
+      "prior": "common",
+      "why": "A loose idler lets the gear slip when back-pressure is high, e.g. on a squished first layer.",
+      "factors": [
+        {
+          "symptom": "s_model_idler",
+          "effect": "raises",
+          "why": "Prusa lists idler tension among the causes of clicking"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "If too loose the pulley will not be able to \"grab\" the filament",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W1",
+          "quote": "Make sure that your extruder idler is properly tightened.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h_first_layer",
+      "label": "Nozzle too close on the first layer (too much squish)",
+      "short": "Z height",
+      "prior": "common",
+      "why": "Too little gap blocks the flow on the purge line, so the gear skips there most.",
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "If the nozzle is too close to the build plate, the filament can be obstructed from pushing through.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W1",
+          "quote": "Having the first layer calibration set too close can eventually cause a clogged hotend.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h_nozzle",
+      "label": "One-off clog in the nozzle (debris or burnt plastic)",
+      "short": "Nozzle clog",
+      "prior": "common",
+      "why": "The most common cause of skipping in general.",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "It can be a mechanical issue, electrical issue, software issue, jammed/clogged hotend, or a combination of this.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "the hotend can also be clogged only partially",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "via": "m_clog"
+    },
+    {
+      "id": "h_heatbreak",
+      "label": "One-off residue in the heatbreak",
+      "short": "Heatbreak clog",
+      "prior": "occasional",
+      "why": "Burnt residue above the nozzle that a nozzle change doesn't remove.",
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "having a clogged hotend is not the same thing as having a clogged nozzle",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "via": "m_clog"
+    },
+    {
+      "id": "h_heatcreep",
+      "label": "Heat creep (hotend fan weak or dirty)",
+      "short": "Heat creep",
+      "prior": "occasional",
+      "why": "Heat rising into the heatbreak softens the filament early. Usually shows mid-print, not at the start.",
+      "factors": [
+        {
+          "symptom": "s_model_heatcreep",
+          "effect": "lowers",
+          "why": "Prusa: usually not the most probable explanation"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W3",
+          "quote": "it can even make a “clicking” or \"ticking\" sound as it tries to push the filament down the extruder",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W3",
+          "quote": "If your printer suddenly stops extruding filament, yet continues the print moves",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "via": "m_clog"
+    },
+    {
+      "id": "h_temp",
+      "label": "Printing too cold for this filament or speed",
+      "short": "Too cold",
+      "prior": "occasional",
+      "why": "Wrong profile, or a thermistor that reads high, limits how fast plastic can melt.",
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "Too low or too high printing temperature can cause print issues as well.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W1",
+          "quote": "Try to increase the hotend temperature",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h_filament",
+      "label": "Filament problem (wet, thick, or spool drag)",
+      "short": "Filament",
+      "prior": "occasional",
+      "why": "Swollen or tangled filament adds friction.",
+      "cites": [
+        {
+          "source": "W11",
+          "quote": "damp filaments have a negative impact on printing",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h_motor",
+      "label": "Extruder motor, cable or driver fault",
+      "short": "Motor",
+      "prior": "rare",
+      "why": "A weak motor loses steps under load. No source found yet: general knowledge."
+    },
+    {
+      "id": "other",
+      "label": "Unknown cause",
+      "short": "Unknown cause",
+      "prior": "occasional",
+      "why": "None of the causes above."
+    }
+  ],
+  "actions": [
+    {
+      "id": "t_air",
+      "kind": "test",
+      "label": "Extrude in the air and watch the gear",
+      "short": "Extrude in air",
+      "howto": "Heat the nozzle, lift Z by 5 cm, extrude 100 mm from the menu and watch whether the gear clicks.",
+      "who": "anyone",
+      "minutes": 3,
+      "symptom": "s_air",
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "extrudes fine in air"
+        },
+        {
+          "source": "W7",
+          "quote": "If the nozzle is too close to the printing bed, there won’t be enough room for the plastic to come out",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "fine",
+          "label": "Extrudes fine"
+        },
+        {
+          "id": "skips",
+          "label": "Skips in air too"
+        }
+      ],
+      "expect": {
+        "default": {
+          "fine": "usually",
+          "skips": "sometimes"
+        },
+        "h_first_layer": {
+          "fine": "almost always",
+          "skips": "almost never"
+        },
+        "h_idler": {
+          "fine": "usually",
+          "skips": "sometimes"
+        },
+        "h_nozzle": {
+          "fine": "about half",
+          "skips": "about half"
+        },
+        "h_heatbreak": {
+          "fine": "about half",
+          "skips": "about half"
+        },
+        "h_motor": {
+          "fine": "about half",
+          "skips": "about half"
+        }
+      }
+    },
+    {
+      "id": "t_where",
+      "kind": "test",
+      "label": "Note where it skips",
+      "short": "Where it skips",
+      "howto": "Watch a print start. Does it skip mostly on the purge line and first layer, or later in the print?",
+      "who": "anyone",
+      "minutes": 5,
+      "symptom": "s_purge",
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "most extreme on purge layer"
+        },
+        {
+          "source": "W7",
+          "quote": "You can easily recognize this issue when the printer does not extrude plastic for the first layer or two.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W3",
+          "quote": "If your printer suddenly stops extruding filament, yet continues the print moves",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "first",
+          "label": "Mostly first layer"
+        },
+        {
+          "id": "later",
+          "label": "Later or everywhere"
+        }
+      ],
+      "expect": {
+        "default": {
+          "first": "about half",
+          "later": "about half"
+        },
+        "h_first_layer": {
+          "first": "almost always",
+          "later": "almost never"
+        },
+        "h_ptfe": {
+          "first": "usually",
+          "later": "sometimes"
+        },
+        "h_idler": {
+          "first": "usually",
+          "later": "sometimes"
+        },
+        "h_temp": {
+          "first": "usually",
+          "later": "sometimes"
+        },
+        "h_heatcreep": {
+          "first": "rarely",
+          "later": "usually"
+        }
+      }
+    },
+    {
+      "id": "t_tip",
+      "kind": "test",
+      "label": "Look at the filament tip after unloading",
+      "short": "Filament tip",
+      "howto": "Unload the filament and look at the end: a clean point, a blob, or long thin strings?",
+      "who": "anyone",
+      "minutes": 3,
+      "symptom": "s_tip",
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "weird stringy tip when unloading filament"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "stringy",
+          "label": "Stringy"
+        },
+        {
+          "id": "clean",
+          "label": "Clean point or small blob"
+        }
+      ],
+      "expect": {
+        "default": {
+          "stringy": "rarely",
+          "clean": "usually"
+        },
+        "h_ptfe": {
+          "stringy": "usually",
+          "clean": "sometimes"
+        },
+        "h_heatcreep": {
+          "stringy": "usually",
+          "clean": "sometimes"
+        },
+        "h_heatbreak": {
+          "stringy": "sometimes",
+          "clean": "usually"
+        },
+        "h_temp": {
+          "stringy": "sometimes",
+          "clean": "usually"
+        }
+      }
+    },
+    {
+      "id": "t_gears",
+      "kind": "test",
+      "label": "Open the extruder: gears, alignment, grub screw",
+      "short": "Open extruder",
+      "howto": "Open the extruder, clean the gears, check the two gears line up and the grub screw on the motor gear is tight.",
+      "who": "manager",
+      "minutes": 30,
+      "risk": "medium",
+      "symptom": "s_gears",
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "checking alignment (they were aligned)"
+        },
+        {
+          "source": "W1",
+          "quote": "Double-check the alignment of both extruder gears.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "ok",
+          "label": "All fine"
+        },
+        {
+          "id": "problem",
+          "label": "Found a problem"
+        }
+      ],
+      "expect": {
+        "default": {
+          "ok": "almost always",
+          "problem": "almost never"
+        },
+        "h_motor": {
+          "ok": "usually",
+          "problem": "sometimes"
+        },
+        "other": {
+          "ok": "usually",
+          "problem": "sometimes"
+        }
+      },
+      "after_stopgap": true
+    },
+    {
+      "id": "t_idler",
+      "kind": "test",
+      "label": "Check the idler tension screw",
+      "short": "Idler screw",
+      "howto": "Unload the filament. Prusa: the idler screw should be about flush to 0.5–1 mm proud of the plastic part. Is it looser than that?",
+      "who": "manager",
+      "minutes": 5,
+      "links": [
+        {
+          "title": "Idler screw tension (Prusa Knowledge Base)",
+          "url": "https://help.prusa3d.com/article/idler-screw-tension_177367"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "The idler screw should be about flush to protruding 0.5 -1 mm with the plastic part when the filament is not loaded.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "loose",
+          "label": "Looser than that"
+        },
+        {
+          "id": "ok",
+          "label": "As Prusa says"
+        }
+      ],
+      "expect": {
+        "default": {
+          "loose": "rarely",
+          "ok": "usually"
+        },
+        "h_idler": {
+          "loose": "usually",
+          "ok": "sometimes"
+        }
+      },
+      "after_stopgap": true
+    },
+    {
+      "id": "t_fan",
+      "kind": "test",
+      "label": "Check the hotend fan",
+      "short": "Hotend fan",
+      "howto": "Heat the nozzle above 50 °C: the hotend fan must spin. Check it blows into the heatsink and isn't blocked by filament or dust.",
+      "who": "anyone",
+      "minutes": 4,
+      "links": [
+        {
+          "title": "Under-extrusion: fans (Prusa Knowledge Base)",
+          "url": "https://help.prusa3d.com/article/under-extrusion_2007"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "The hotend fan will always spin if the nozzle is heated above 50 °C.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W3",
+          "quote": "the cooling fan needs to be working properly to cool the heatsink enough",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "weak",
+          "label": "Slow, blocked or backwards"
+        },
+        {
+          "id": "ok",
+          "label": "Spins and blows in"
+        }
+      ],
+      "expect": {
+        "default": {
+          "weak": "rarely",
+          "ok": "usually"
+        },
+        "h_heatcreep": {
+          "weak": "usually",
+          "ok": "sometimes"
+        }
+      },
+      "after_stopgap": true
+    },
+    {
+      "id": "t_push",
+      "kind": "test",
+      "label": "Push filament through by hand",
+      "short": "Push by hand",
+      "howto": "Heat to printing temperature, open the idler, and push filament through quickly by hand. Does it need a lot of force or stop?",
+      "who": "manager",
+      "minutes": 6,
+      "outcomes": [
+        {
+          "id": "hard",
+          "label": "Hard or stops"
+        },
+        {
+          "id": "easy",
+          "label": "Flows easily"
+        }
+      ],
+      "expect": {
+        "default": {
+          "hard": "rarely",
+          "easy": "usually"
+        },
+        "h_ptfe": {
+          "hard": "usually",
+          "easy": "sometimes"
+        },
+        "h_heatbreak": {
+          "hard": "usually",
+          "easy": "sometimes"
+        },
+        "h_heatcreep": {
+          "hard": "usually",
+          "easy": "sometimes"
+        },
+        "h_nozzle": {
+          "hard": "usually",
+          "easy": "sometimes"
+        },
+        "h_temp": {
+          "hard": "about half",
+          "easy": "about half"
+        }
+      }
+    },
+    {
+      "id": "t_hotter",
+      "kind": "test",
+      "label": "Print the purge line 10–15 °C hotter",
+      "short": "Print hotter",
+      "howto": "Start a print, then raise the nozzle temperature by 10–15 °C in the Tune menu before the purge line.",
+      "who": "anyone",
+      "minutes": 6,
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "you can try to adjust the print temperature by +/- 5-15°C to see if this resolves the issue",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "stops",
+          "label": "Skipping stops"
+        },
+        {
+          "id": "still",
+          "label": "Still skips"
+        }
+      ],
+      "expect": {
+        "default": {
+          "stops": "rarely",
+          "still": "usually"
+        },
+        "h_temp": {
+          "stops": "usually",
+          "still": "sometimes"
+        },
+        "h_ptfe": {
+          "stops": "sometimes",
+          "still": "usually"
+        },
+        "h_heatbreak": {
+          "stops": "sometimes",
+          "still": "usually"
+        },
+        "h_first_layer": {
+          "stops": "sometimes",
+          "still": "usually"
+        },
+        "h_heatcreep": {
+          "stops": "almost never",
+          "still": "almost always"
+        }
+      }
+    },
+    {
+      "id": "t_spool",
+      "kind": "test",
+      "label": "Try a fresh, dry spool of PLA",
+      "short": "Fresh spool",
+      "howto": "Load a new, dry spool of plain PLA and print the first layer of a small test.",
+      "who": "anyone",
+      "minutes": 10,
+      "cites": [
+        {
+          "source": "W11",
+          "quote": "Keep your filament dry, free of moisture because damp filaments have a negative impact on printing",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "gone",
+          "label": "No skipping"
+        },
+        {
+          "id": "still",
+          "label": "Still skips"
+        }
+      ],
+      "expect": {
+        "default": {
+          "gone": "almost never",
+          "still": "almost always"
+        },
+        "h_filament": {
+          "gone": "usually",
+          "still": "sometimes"
+        },
+        "h_temp": {
+          "gone": "sometimes",
+          "still": "usually"
+        }
+      }
+    },
+    {
+      "id": "t_ptfe",
+      "kind": "test",
+      "label": "Take out and inspect the heatbreak PTFE tube",
+      "short": "Inspect PTFE",
+      "howto": "Push the black collet down and pull the PTFE tube out. Look at its lower end: squashed, brown, flared or with filament stuck in it?",
+      "who": "manager",
+      "minutes": 30,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Clogged nozzle/hotend (MK3S+): the PTFE tube",
+          "url": "https://help.prusa3d.com/article/clogged-nozzle-hotend-mk3-5-s-mk3s-mk2-5s_2008"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "push the black nylon collet down towards the heatsink, in order to release it",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W1",
+          "quote": "take a look at the PTFE tube as well and make sure there is no debris in it",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "damaged",
+          "label": "Damaged or debris"
+        },
+        {
+          "id": "fine",
+          "label": "Looks fine"
+        }
+      ],
+      "expect": {
+        "default": {
+          "damaged": "rarely",
+          "fine": "usually"
+        },
+        "h_ptfe": {
+          "damaged": "usually",
+          "fine": "sometimes"
+        },
+        "h_heatcreep": {
+          "damaged": "sometimes",
+          "fine": "usually"
+        }
+      },
+      "after_stopgap": true
+    },
+    {
+      "id": "f_coldpull",
+      "kind": "fix",
+      "label": "Do cold pulls",
+      "short": "Cold pulls",
+      "who": "manager",
+      "minutes": 20,
+      "symptom": "s_tries",
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "many cold pulls"
+        },
+        {
+          "source": "W5",
+          "quote": "The cold pull should be made if your nozzle is only partially clogged",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_nozzle": "likely",
+        "h_heatbreak": "maybe"
+      },
+      "for_now": {
+        "h_ptfe": "maybe",
+        "h_heatcreep": "unlikely"
+      }
+    },
+    {
+      "id": "f_zoffset",
+      "kind": "fix",
+      "label": "Raise the nozzle (Live Adjust Z)",
+      "short": "Raise Z",
+      "who": "anyone",
+      "minutes": 10,
+      "symptom": "s_tries",
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "adjusting z-offset (no effect)"
+        },
+        {
+          "source": "W7",
+          "quote": "Use the Live Adjust Z function and First Layer Calibration (i3) options to tweak the height of the nozzle.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_first_layer": "likely"
+      }
+    },
+    {
+      "id": "f_nozzle",
+      "kind": "fix",
+      "label": "Replace the nozzle",
+      "short": "New nozzle",
+      "who": "manager",
+      "minutes": 25,
+      "risk": "medium",
+      "symptom": "s_tries",
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "changed nozzle (no effect)"
+        },
+        {
+          "source": "W4",
+          "quote": "changing the nozzle is not a universal solution to this problem",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_nozzle": "almost surely"
+      },
+      "parts": [
+        {
+          "name": "Nozzle",
+          "euros": 6,
+          "days": null
+        }
+      ],
+      "for_now": {
+        "h_heatbreak": "unlikely"
+      }
+    },
+    {
+      "id": "f_idler",
+      "kind": "fix",
+      "label": "Set the idler tension screw",
+      "short": "Set idler",
+      "howto": "Tighten (or loosen) the screw until it is about flush to 0.5–1 mm proud of the plastic with no filament loaded, then test the purge line.",
+      "who": "manager",
+      "minutes": 5,
+      "links": [
+        {
+          "title": "Idler screw tension (Prusa Knowledge Base)",
+          "url": "https://help.prusa3d.com/article/idler-screw-tension_177367"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Try to loosen (or tighten) the extruder idler screw(s)",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W2",
+          "quote": "The idler screw should be about flush to protruding 0.5 -1 mm with the plastic part when the filament is not loaded.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_idler": "almost surely"
+      }
+    },
+    {
+      "id": "f_temp",
+      "kind": "fix",
+      "label": "Print hotter or slower (slicer profile)",
+      "short": "Hotter profile",
+      "howto": "Use PrusaSlicer's stock profile for this filament, or raise the temperature 5–15 °C.",
+      "who": "anyone",
+      "minutes": 5,
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "you can try to adjust the print temperature by +/- 5-15°C to see if this resolves the issue",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_temp": "likely",
+        "h_first_layer": "unlikely"
+      }
+    },
+    {
+      "id": "f_spool",
+      "kind": "fix",
+      "label": "Dry the filament or switch spools",
+      "short": "Dry filament",
+      "who": "anyone",
+      "minutes": 10,
+      "cites": [
+        {
+          "source": "W11",
+          "quote": "We highly recommend putting spools back inside their original bag when it’s not in use, along with a silica gel.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_filament": "likely"
+      }
+    },
+    {
+      "id": "f_fan",
+      "kind": "fix",
+      "label": "Clean, turn round or replace the hotend fan",
+      "short": "Fix fan",
+      "who": "manager",
+      "minutes": 25,
+      "cites": [
+        {
+          "source": "W6",
+          "quote": "Check that your extruder fan is installed in the correct orientation and whether the fan is blocked by a piece of filament or some other debris.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_heatcreep": "likely"
+      },
+      "parts": [
+        {
+          "name": "Hotend fan",
+          "euros": 8,
+          "days": null
+        }
+      ]
+    },
+    {
+      "id": "f_ptfe",
+      "kind": "fix",
+      "label": "Replace and secure the heatbreak PTFE tube",
+      "short": "New PTFE tube",
+      "howto": "Use the MK3S+ length tube. Press the black collet and pull the old tube out; insert the new one tapered end first, push it all the way in, and lift the collet about 1 mm while pushing the tube down.",
+      "who": "manager",
+      "minutes": 35,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "How to replace a hotend PTFE tube (Prusa guide)",
+          "url": "https://help.prusa3d.com/guide/how-to-replace-a-hotend-ptfe-tube-mk3s-mk3s-mk2-5s-mmu2s_21664"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W8",
+          "quote": "Insert the new PTFE tube with the tapered end first. Push it all the way in.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "make sure again it is properly secured by the collet",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W9",
+          "quote": "How to replace a hotend PTFE tube (MK3S+/MK3S/MK2.5S/MMU2S)",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_ptfe": "almost surely",
+        "h_heatcreep": "unlikely",
+        "h_heatbreak": "maybe"
+      },
+      "parts": [
+        {
+          "name": "Heatbreak PTFE tube",
+          "euros": 3,
+          "days": null
+        }
+      ]
+    },
+    {
+      "id": "f_heatbreak",
+      "kind": "fix",
+      "label": "Clean or replace the heatbreak",
+      "short": "Heatbreak",
+      "who": "manager",
+      "minutes": 60,
+      "risk": "high",
+      "links": [
+        {
+          "title": "How to replace a heatbreak/heatsink/heaterblock (Prusa guide)",
+          "url": "https://help.prusa3d.com/guide/how-to-replace-a-heatbreak-heatsink-heaterblock-mk3s-mk3s-mk2-5s-mmu2s_16104"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "disassemble it completely, clean it thoroughly and apply some extra thermal paste on the heatbreak",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W10",
+          "quote": "How to replace a heatbreak/heatsink/heaterblock (MK3S+/MK3S/MK2.5S/MMU2S)",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "h_heatbreak": "almost surely",
+        "h_ptfe": "maybe"
+      },
+      "parts": [
+        {
+          "name": "Heatbreak",
+          "euros": 15,
+          "days": null
+        }
+      ],
+      "for_now": {
+        "h_ptfe": "likely",
+        "h_heatcreep": "unlikely"
+      }
+    },
+    {
+      "id": "f_motor",
+      "kind": "fix",
+      "label": "Check the motor cable; swap in a known-good motor",
+      "short": "Motor",
+      "who": "manager",
+      "minutes": 60,
+      "risk": "medium",
+      "resolves": {
+        "h_motor": "likely"
+      }
+    },
+    {
+      "id": "escalate",
+      "kind": "fix",
+      "final": true,
+      "label": "Ask for outside help",
+      "short": "Outside help",
+      "howto": "Mark the printer down, write up what you tried and found, and ask the maker's support (Prusa: live chat in the Prusa Account) or the forum. Covers the wait for an answer or a part.",
+      "who": "manager",
+      "minutes": 240
+    }
+  ],
+  "evidence": [
+    {
+      "action": "t_gears",
+      "outcome": "ok",
+      "symptom": "s_gears",
+      "source": "log 2026-12-09 15:17"
+    },
+    {
+      "action": "f_coldpull",
+      "outcome": "not_fixed",
+      "symptom": "s_tries",
+      "source": "log 2026-12-09 15:17"
+    },
+    {
+      "action": "f_zoffset",
+      "outcome": "not_fixed",
+      "symptom": "s_tries",
+      "source": "log 2026-12-09 15:17"
+    },
+    {
+      "action": "f_nozzle",
+      "outcome": "not_fixed",
+      "symptom": "s_tries",
+      "source": "log 2026-12-09 15:17"
+    },
+    {
+      "action": "t_air",
+      "outcome": "fine",
+      "symptom": "s_air",
+      "source": "log 2026-12-09 15:21"
+    },
+    {
+      "action": "t_where",
+      "outcome": "first",
+      "symptom": "s_purge",
+      "source": "log 2026-12-09 15:21"
+    },
+    {
+      "action": "t_tip",
+      "outcome": "stringy",
+      "symptom": "s_tip",
+      "source": "log 2026-12-09 15:21"
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "m_clog",
+      "label": "Partial clog in the hotend (nozzle, heatbreak or PTFE tube)",
+      "short": "Clog",
+      "why": "Several underlying causes end in the same clog. Clearing it is a stopgap unless the clog was a one-off.",
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "the hotend can also be clogged only partially",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "having a clogged hotend is not the same thing as having a clogged nozzle",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    }
+  ]
+}

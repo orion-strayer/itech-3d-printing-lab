@@ -1,0 +1,731 @@
+{
+  "version": 1,
+  "author": "Hand-written by Claude from the real log and the photo of the screen (2026-12-10), like the Prusa 2 graph. Probabilities are words, turned into numbers by engine.mjs. Web quotes checked against the live pages with build-graph.mjs --recheck. Part prices and delivery days are Claude's estimates, not checked.",
+  "case": {
+    "id": "prusaxl-nozzle1-mintemp",
+    "title": "Extruder MINTEMP error on nozzle 1",
+    "issue_title": "Nozzle 1 MINTEMP error",
+    "printer": "Prusa XL",
+    "model": "Original Prusa XL",
+    "issue_id": "1c6ddbfb-7f89-495d-858f-c181e60258fe",
+    "printer_status": "degraded",
+    "summary": "Nozzle 1 shows Extruder MINTEMP error (#17208) when heated to unload filament."
+  },
+  "sources": [
+    {
+      "id": "I0",
+      "type": "log",
+      "title": "Issue: Nozzle 1 MINTEMP error",
+      "text": "Nozzle 1 MINTEMP error. When Karyn tried to unload filament from nozzle 1, it showed a MINTEMP error."
+    },
+    {
+      "id": "P1",
+      "type": "log",
+      "title": "Photo of the screen, 2026-12-09 15:34 (text read off the photo by Claude)",
+      "text": "EXTRUDER MINTEMP ERROR. Check the thermistor wiring for potential damage. More details at prusa.io/17208"
+    },
+    {
+      "id": "W1",
+      "type": "web",
+      "title": "Extruder Mintemp error #17208 (XL) | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/article/extruder-mintemp-error-17208-xl_395857",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-10"
+      }
+    },
+    {
+      "id": "W2",
+      "type": "web",
+      "title": "MINTEMP error and MINTEMP BED | Prusa Knowledge Base (MK3, general advice)",
+      "url": "https://help.prusa3d.com/article/mintemp-error-and-mintemp-bed_2169",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-10"
+      }
+    }
+  ],
+  "symptoms": [
+    {
+      "id": "s_mintemp",
+      "scope": "case",
+      "presenting": true,
+      "text": "Extruder MINTEMP error on nozzle 1 when heating it to unload filament",
+      "short": "Nozzle 1 MINTEMP",
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "When Karyn tried to unload filament from nozzle 1, it showed a MINTEMP error."
+        },
+        {
+          "source": "P1",
+          "quote": "EXTRUDER MINTEMP ERROR."
+        }
+      ]
+    },
+    {
+      "id": "s_model_wiring",
+      "scope": "model",
+      "text": "Prusa: on the XL this error most often comes from the hotend thermistor cable (damage or connection), less often from the heater wiring",
+      "short": "Usually wiring",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Most often, this error happens due to wiring damage or connection issue on the hotend thermistor cable.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        },
+        {
+          "source": "W1",
+          "quote": "Less often, it might be caused by the hotend heater wiring and connection.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "m_signal",
+      "label": "Nozzle 1's temperature reading is lost",
+      "short": "No nozzle signal",
+      "why": "The XL stops when nozzle 1 reads below 15 °C; a broken or disconnected thermistor circuit reads that low.",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "if the printer's nozzle temperature goes below 15",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "h_twire",
+      "label": "Nozzle 1 thermistor cable damaged (micro-fracture)",
+      "short": "Cable damaged",
+      "prior": "common",
+      "via": "m_signal",
+      "why": "Prusa's most common cause; the tool moves to and from its dock, so the cable flexes.",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "There can be micro-fractures in the cable, breaking the connections only at certain positions.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h_tconn",
+      "label": "Thermistor connector loose on nozzle 1's Dwarf board",
+      "short": "Connector loose",
+      "prior": "occasional",
+      "via": "m_signal",
+      "why": "Prusa's other common cause, and the first thing to check.",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Though unlikely, rough shipping or handling could have shaken the heater or thermistor cables loose.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        },
+        {
+          "source": "W1",
+          "quote": "connection issue on the hotend thermistor cable",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h_tfail",
+      "label": "Nozzle 1 thermistor itself failed",
+      "short": "Thermistor",
+      "prior": "occasional",
+      "via": "m_signal",
+      "why": "A failed sensor reads open, like a broken cable.",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "The hotend thermistor is rated to be 100 kΩ at 25 °C.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h_heater",
+      "label": "Nozzle 1 heater wiring or connection",
+      "short": "Heater wiring",
+      "prior": "rare",
+      "why": "Prusa lists it as the less common cause.",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Less often, it might be caused by the hotend heater wiring and connection.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h_dwarf",
+      "label": "Nozzle 1's Dwarf board faulty",
+      "short": "Dwarf board",
+      "prior": "rare",
+      "via": "m_signal",
+      "why": "The thermistor plugs into the tool's Dwarf board; a faulty board would read it wrongly. No source found that names this for error 17208.",
+      "cites": []
+    },
+    {
+      "id": "h_cold",
+      "label": "Room too cold (nozzle below 15 °C)",
+      "short": "Cold room",
+      "prior": "rare",
+      "why": "The error triggers at 15 °C, so only a very cold lab would do it, and it would affect both nozzles.",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "if the printer's nozzle temperature goes below 15",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Unknown cause",
+      "short": "Unknown cause",
+      "prior": "occasional",
+      "why": "Not one of the causes listed.",
+      "cites": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "t_temp",
+      "kind": "test",
+      "label": "Read nozzle 1's temperature on the screen",
+      "short": "Nozzle 1 reading",
+      "howto": "Without heating, look up nozzle 1's current temperature on the printer's screen and compare it with nozzle 2.",
+      "who": "anyone",
+      "minutes": 3,
+      "outcomes": [
+        {
+          "id": "zero",
+          "label": "0 °C, nothing, or far below the room"
+        },
+        {
+          "id": "low",
+          "label": "Below 15 °C, like nozzle 2"
+        },
+        {
+          "id": "normal",
+          "label": "Room temperature, steady"
+        },
+        {
+          "id": "jumps",
+          "label": "Jumps around"
+        }
+      ],
+      "expect": {
+        "default": {
+          "zero": "sometimes",
+          "low": "rarely",
+          "normal": "about half",
+          "jumps": "sometimes"
+        },
+        "h_twire": {
+          "zero": "about half",
+          "low": "almost never",
+          "normal": "sometimes",
+          "jumps": "about half"
+        },
+        "h_tconn": {
+          "zero": "usually",
+          "low": "almost never",
+          "normal": "sometimes",
+          "jumps": "sometimes"
+        },
+        "h_tfail": {
+          "zero": "usually",
+          "low": "rarely",
+          "normal": "rarely",
+          "jumps": "rarely"
+        },
+        "h_dwarf": {
+          "zero": "usually",
+          "low": "rarely",
+          "normal": "rarely",
+          "jumps": "sometimes"
+        },
+        "h_heater": {
+          "zero": "rarely",
+          "low": "almost never",
+          "normal": "almost always",
+          "jumps": "rarely"
+        },
+        "h_cold": {
+          "zero": "almost never",
+          "low": "almost always",
+          "normal": "rarely",
+          "jumps": "almost never"
+        }
+      },
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "if the printer's nozzle temperature goes below 15",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ],
+      "why": "An intermittent cable may read normal while the tool sits still; the heater doesn't affect the reading at rest."
+    },
+    {
+      "id": "t_tool2",
+      "kind": "test",
+      "label": "Heat nozzle 2: does it work?",
+      "short": "Nozzle 2 heats",
+      "howto": "Preheat nozzle 2 (e.g. PLA) and watch for an error.",
+      "who": "anyone",
+      "minutes": 5,
+      "outcomes": [
+        {
+          "id": "ok",
+          "label": "Heats normally"
+        },
+        {
+          "id": "error",
+          "label": "Error too"
+        }
+      ],
+      "expect": {
+        "default": {
+          "ok": "almost always",
+          "error": "almost never"
+        },
+        "h_cold": {
+          "ok": "rarely",
+          "error": "usually"
+        }
+      },
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "When Karyn tried to unload filament from nozzle 1, it showed a MINTEMP error."
+        }
+      ]
+    },
+    {
+      "id": "t_room",
+      "kind": "test",
+      "label": "Measure the room temperature by the printer",
+      "short": "Room temp",
+      "howto": "A thermometer next to the printer, early in the day when the lab is coldest.",
+      "who": "anyone",
+      "minutes": 2,
+      "outcomes": [
+        {
+          "id": "cold",
+          "label": "Below 18 °C"
+        },
+        {
+          "id": "warm",
+          "label": "18 °C or more"
+        }
+      ],
+      "expect": {
+        "default": {
+          "cold": "rarely",
+          "warm": "almost always"
+        },
+        "h_cold": {
+          "cold": "almost always",
+          "warm": "almost never"
+        }
+      },
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "Make sure the temperature of the room where you operate the printer is not below 20",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t_dwarf",
+      "kind": "test",
+      "label": "Check nozzle 1's Dwarf board connectors and wires",
+      "short": "Check Dwarf",
+      "howto": "Unload filament, turn off and unplug, let it cool. Protect the bed, open the Dwarf cover on tool 1 and check the thermistor and heater connectors are fully seated and no wire has broken off.",
+      "who": "manager",
+      "minutes": 15,
+      "outcomes": [
+        {
+          "id": "loose",
+          "label": "A connector loose or a wire broken off"
+        },
+        {
+          "id": "ok",
+          "label": "All seated, nothing broken"
+        }
+      ],
+      "expect": {
+        "default": {
+          "loose": "rarely",
+          "ok": "almost always"
+        },
+        "h_tconn": {
+          "loose": "almost always",
+          "ok": "almost never"
+        },
+        "h_twire": {
+          "loose": "sometimes",
+          "ok": "usually"
+        },
+        "h_heater": {
+          "loose": "about half",
+          "ok": "about half"
+        }
+      },
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "check the Dwarf board, where the thermistor and heater reside, to ensure that no wires have broken off, or are disconnected",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        },
+        {
+          "source": "W1",
+          "quote": "Focus on the thermistor and heater cables.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t_ohm",
+      "kind": "test",
+      "label": "Measure the thermistor's resistance while moving the cable",
+      "short": "Measure Ω",
+      "howto": "Cold and unplugged: measure the thermistor at its connector (85–125 kΩ at room temperature) and move the cable while watching the meter. Needs a multimeter.",
+      "who": "manager",
+      "minutes": 20,
+      "outcomes": [
+        {
+          "id": "ok",
+          "label": "85–125 kΩ and steady"
+        },
+        {
+          "id": "open",
+          "label": "No reading or far off"
+        },
+        {
+          "id": "jumps",
+          "label": "Changes as the cable moves"
+        }
+      ],
+      "expect": {
+        "default": {
+          "ok": "about half",
+          "open": "sometimes",
+          "jumps": "sometimes"
+        },
+        "h_twire": {
+          "ok": "rarely",
+          "open": "about half",
+          "jumps": "about half"
+        },
+        "h_tconn": {
+          "ok": "usually",
+          "open": "rarely",
+          "jumps": "rarely"
+        },
+        "h_tfail": {
+          "ok": "rarely",
+          "open": "usually",
+          "jumps": "rarely"
+        },
+        "h_heater": {
+          "ok": "almost always",
+          "open": "almost never",
+          "jumps": "almost never"
+        },
+        "h_dwarf": {
+          "ok": "almost always",
+          "open": "almost never",
+          "jumps": "almost never"
+        },
+        "h_cold": {
+          "ok": "sometimes",
+          "open": "sometimes",
+          "jumps": "almost never"
+        }
+      },
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "try to move the cable a bit while doing the measurement and see if the value changes drastically",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        },
+        {
+          "source": "W1",
+          "quote": "The hotend thermistor is rated to be 100 kΩ at 25 °C.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t_heater",
+      "kind": "test",
+      "label": "Measure the heater's resistance",
+      "short": "Heater Ω",
+      "howto": "Cold and unplugged: measure the heater at its connector and compare with the value in Prusa's table (article 17208).",
+      "who": "manager",
+      "minutes": 10,
+      "outcomes": [
+        {
+          "id": "ok",
+          "label": "Matches the table"
+        },
+        {
+          "id": "open",
+          "label": "No reading or far off"
+        }
+      ],
+      "expect": {
+        "default": {
+          "ok": "almost always",
+          "open": "almost never"
+        },
+        "h_heater": {
+          "ok": "rarely",
+          "open": "usually"
+        }
+      },
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Less often, it might be caused by the hotend heater wiring and connection.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f_reset",
+      "kind": "fix",
+      "label": "Restart the printer",
+      "short": "Restart",
+      "howto": "Turn the printer off and on (or press Reset), then heat nozzle 1 again.",
+      "who": "anyone",
+      "minutes": 3,
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "This error can be caused by a simple glitch or a gust of breeze.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ],
+      "resolves": {
+        "other": "maybe"
+      },
+      "for_now": {
+        "h_twire": "unlikely",
+        "h_tconn": "unlikely"
+      }
+    },
+    {
+      "id": "f_reseat",
+      "kind": "fix",
+      "label": "Reseat nozzle 1's thermistor and heater connectors",
+      "short": "Reseat",
+      "howto": "On the Dwarf board of tool 1, unplug and firmly replug the thermistor and heater connectors.",
+      "who": "manager",
+      "minutes": 15,
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Though unlikely, rough shipping or handling could have shaken the heater or thermistor cables loose.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ],
+      "resolves": {
+        "h_tconn": "almost surely",
+        "h_heater": "maybe"
+      }
+    },
+    {
+      "id": "f_therm",
+      "kind": "fix",
+      "label": "Replace nozzle 1's hotend thermistor",
+      "short": "Replace thermistor",
+      "howto": "Follow Prusa's XL hotend thermistor replacement guide.",
+      "who": "manager",
+      "minutes": 45,
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Most often, this error happens due to wiring damage or connection issue on the hotend thermistor cable.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ],
+      "resolves": {
+        "h_twire": "almost surely",
+        "h_tfail": "almost surely",
+        "h_tconn": "likely"
+      },
+      "parts": [
+        {
+          "name": "Hotend thermistor (XL/MK4)",
+          "euros": 10,
+          "days": 5
+        }
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "f_heater",
+      "kind": "fix",
+      "label": "Replace nozzle 1's heater",
+      "short": "Replace heater",
+      "howto": "Follow Prusa's XL heater replacement guide.",
+      "who": "manager",
+      "minutes": 45,
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "Less often, it might be caused by the hotend heater wiring and connection.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ],
+      "resolves": {
+        "h_heater": "almost surely"
+      },
+      "parts": [
+        {
+          "name": "Heater cartridge (XL)",
+          "euros": 20,
+          "days": 5
+        }
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "f_warm",
+      "kind": "fix",
+      "label": "Warm the printer up, then try again",
+      "short": "Warm up",
+      "howto": "Warm the room or the nozzle with a hair dryer, then heat nozzle 1.",
+      "who": "anyone",
+      "minutes": 10,
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "you can use a hairdryer on the bed / hotend until it reaches a temperature above 18C to initiate a print",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ],
+      "for_now": {
+        "h_cold": "almost surely"
+      }
+    },
+    {
+      "id": "f_room",
+      "kind": "fix",
+      "label": "Keep the room above 18 °C",
+      "short": "Warm room",
+      "howto": "Heating on, printer away from windows and draughts.",
+      "who": "manager",
+      "minutes": 15,
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "Also make sure the printer is not placed next to an opened window",
+          "check": {
+            "status": "found",
+            "at": "2026-12-10"
+          }
+        }
+      ],
+      "resolves": {
+        "h_cold": "likely"
+      }
+    },
+    {
+      "id": "f_dwarf",
+      "kind": "fix",
+      "label": "Replace nozzle 1's Dwarf board",
+      "short": "Replace Dwarf",
+      "howto": "Only once the thermistor, heater and connectors are ruled out.",
+      "who": "manager",
+      "minutes": 60,
+      "cites": [],
+      "resolves": {
+        "h_dwarf": "almost surely"
+      },
+      "parts": [
+        {
+          "name": "Dwarf board (XL)",
+          "euros": 60,
+          "days": 5
+        }
+      ],
+      "risk": "medium"
+    }
+  ],
+  "evidence": []
+}

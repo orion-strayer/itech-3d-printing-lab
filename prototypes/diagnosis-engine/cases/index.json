@@ -1,0 +1,22 @@
+[
+  {
+    "file": "prusa2-skipping.json",
+    "title": "Prusa 2: Skipping extruder gear (hand-written graph)"
+  },
+  {
+    "file": "prusa1-mintemp-bed.json",
+    "title": "Prusa 1: ERR: MINTEMP BED and Z-leveling enforced (hand-written graph)"
+  },
+  {
+    "file": "prusaxl-nozzle1-mintemp.json",
+    "title": "Prusa XL: Extruder MINTEMP error on nozzle 1 (hand-written graph)"
+  },
+  {
+    "file": "prusa-1-when-starting-the-print-the-printer-stoppe.llm.json",
+    "title": "Prusa 1: MINTEMP BED and Z-leveling enforced (LLM graph)"
+  },
+  {
+    "file": "prusa-xl-nozzle-1-mintemp-error.llm.json",
+    "title": "Prusa XL: Nozzle 1 MINTEMP error (LLM graph)"
+  }
+]
