@@ -37,7 +37,7 @@ Language models are poor at producing calibrated numbers but reasonable at verba
 This follows verbal-probability scales from the elicitation literature (e.g. Renooij & Witteman's probability scale for Bayesian networks). The same graph always gives the same advice; **the uncertainty lives in the graph, not in the arithmetic** (see section 5).
 
 ### 2.4 Costs
-Step cost = owner minutes + risk minutes + euros × `euroMinutes` (default 5 min per euro). Parts on hand (`in_stock` / `days: 0`) cost no euros and skip "Order ahead". Delivery days are shown (Order ahead) but not added to the expected time.
+Step cost = owner minutes + risk minutes + euros × `euroMinutes` (default 4 min per euro: one hour of the owner's time = €15, owner 2026-12-11; was 5). Parts on hand (`in_stock` / `days: 0`) cost no euros and skip "Order ahead". Delivery days are shown (Order ahead) but not added to the expected time.
 
 **Outside help** (the hand-over step) costs 60 min of writing up plus `outsideWaitHours` (default 48 h, a setting) with the printer down while waiting for an answer. This makes it the last resort: it wins only when nothing left is likely to fix it or tell us much (owner, 2026-12-10, after it was suggested before replacing the thermistor). Side effect: expected times now include that wait weighted by the chance of ending there, so they are larger (Prusa 1 at the start: about 11 h instead of 4 h).
 

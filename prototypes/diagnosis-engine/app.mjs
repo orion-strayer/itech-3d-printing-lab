@@ -25,7 +25,10 @@ const store = {
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode: fine */ } },
 }
 
-const ui = { cases: [], file: null, spec: null, model: null, error: null, tab: 'steps', focus: null, open: null, showAll: false, settings: { verifyMinutes: 60, outsideWaitHours: 48, ...store.get('dx:settings', { depth: 2, euroMinutes: 5 }) }, photo: null }
+// 5 min per euro was the old default; now one hour = €15, so €1 = 4 min (owner, 2026-12-11).
+function oldRate(s) { return s.euroMinutes === 5 ? { ...s, euroMinutes: 4 } : s }
+
+const ui = { cases: [], file: null, spec: null, model: null, error: null, tab: 'steps', focus: null, open: null, showAll: false, settings: oldRate({ verifyMinutes: 60, outsideWaitHours: 48, ...store.get('dx:settings', { depth: 2, euroMinutes: 4 }) }), photo: null }
 
 const draftKey = (actionId) => `dx:note:${ui.spec?.case?.id ?? ui.file}:${actionId}`
 const draft = { get: (id) => sessionStorage.getItem(draftKey(id)) ?? '', set: (id, v) => (v ? sessionStorage.setItem(draftKey(id), v) : sessionStorage.removeItem(draftKey(id))) }
@@ -578,13 +581,13 @@ function aboutTab(c) {
     <p class="sub">These settings change which step is suggested and the expected times. They don’t change the odds of the causes: only results do. Changes apply at once.</p>
     <label class="set">Look ahead
       <select id="depth">${[1, 2, 3].map((d) => `<option value="${d}" ${ui.settings.depth === d ? 'selected' : ''}>${d} step${d > 1 ? 's' : ''}</option>`).join('')}</select></label>
-    <label class="set">Minutes one euro is worth
-      <select id="euro">${[2, 5, 10].map((d) => `<option value="${d}" ${ui.settings.euroMinutes === d ? 'selected' : ''}>${d} min</option>`).join('')}</select></label>
+    <label class="set">One hour of your time is worth
+      <select id="euro">${[...new Set([6, 4, 3, 2, ui.settings.euroMinutes])].sort((x, y) => y - x).map((d) => `<option value="${d}" ${ui.settings.euroMinutes === d ? 'selected' : ''}>€${Math.round(60 / d)}</option>`).join('')}</select></label>
     <label class="set">Your time for a test print (Benchy)
       <select id="verify">${[15, 30, 60, 105].map((d) => `<option value="${d}" ${ui.settings.verifyMinutes === d ? 'selected' : ''}>${d} min</option>`).join('')}</select></label>
     <label class="set">Waiting for outside help
       <select id="wait">${[24, 48, 72, 168].map((d) => `<option value="${d}" ${ui.settings.outsideWaitHours === d ? 'selected' : ''}>${d === 168 ? '1 week' : `${d} h`}</option>`).join('')}</select></label>
-    <p class="sub">Effort of a step = minutes + euros × this + 15 min for medium risk or 45 min for high risk. When the printer is Down, a fix is first judged directly (is the problem gone?), then one Benchy confirms it${ui.model?.verify ? ' (this case: printer Down)' : ' (not this case: the printer isn’t Down)'}. The Benchy is the same on every path, so it is in the total time but doesn’t change which step is suggested. Asking for outside help includes the wait with the printer down, so it comes last.</p>
+    <p class="sub">Effort of a step = minutes + euros turned into minutes at this rate (default €15 an hour, so €1 = 4 min) + 15 min for medium risk or 45 min for high risk. When the printer is Down, a fix is first judged directly (is the problem gone?), then one Benchy confirms it${ui.model?.verify ? ' (this case: printer Down)' : ' (not this case: the printer isn’t Down)'}. The Benchy is the same on every path, so it is in the total time but doesn’t change which step is suggested. Asking for outside help includes the wait with the printer down, so it comes last.</p>
     ${ui.changeMsg ? `<div class="why" role="status">${ui.changeMsg}</div>` : ''}
     <h2>Plan with these settings</h2>
     ${c.ranked.length ? c.ranked.slice(0, 5).map((r, i) => stepRow(r, i, null)).join('') : '<p class="sub">The case is closed.</p>'}

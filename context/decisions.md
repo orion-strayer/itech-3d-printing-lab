@@ -50,3 +50,4 @@ One line each: date, decision, why.
 - 2026-12-10: The assistant's limits are SAIA's own (1 a second, 400 an hour, 800 a day), not 40 a day: the troubleshooter is for one manager about 5 hours a week, so model calls aren't scarce and design should spend them on quality (repeat builds, split calls, review calls). User limits later. (owner)
 - 2026-12-10: Backend changes for the troubleshooter (the new limits migration, `diagnose` and `graph-step` redeploys) wait until the troubleshooter is done, then go out together. (owner)
 - 2026-12-10: Printer Down: a fix is judged by a direct check, then one Benchy; the Benchy counts in the total time, not in comparing steps. Outside help includes a 48 h wait with the printer down (setting), so it is the last resort. (Owner, after using the prototype on Prusa 1.)
+- 2026-12-11: One hour of the owner's time = €15, so a euro of parts counts as 4 min (was 5). Saved settings at the old default 5 move to 4. (Owner.)

@@ -221,7 +221,7 @@ test('explanations come from the numbers and name the runner-up', () => {
   assert.ok(why.some((s) => s.includes(ranked[1].action.label)), why.join(' / '))
   assert.ok(why.some((s) => s.startsWith('Effort')))
   const other = explain(m, st, ranked, 2)
-  assert.ok(other.some((s) => s.includes('more than the suggested step')))
+  assert.ok(other.some((s) => s.includes('the suggested step')), other.join(' / ')) // "more than" or "about as good as"
 })
 
 test('a step can have only one result in the evidence', () => {
@@ -253,7 +253,7 @@ test('part steps: parts list, cost from their euros, order ahead when likely', (
   })
   const fa = m.actions[m.aIndex.get('fa')]
   assert.equal(fa.euros, 4)
-  assert.equal(fa.cost, 10 + 4 * 5)
+  assert.equal(fa.cost, 10 + 4 * 4) // €4 at 4 min per euro (€15 an hour)
   const st = replay(m, [])
   assert.deepEqual(orderAhead(m, st).map((x) => x.action.id), ['fa']) // B is unlikely; the spare is in stock
   assert.match(partsText(fa), /Part A \(€4, ~3 days\)/)

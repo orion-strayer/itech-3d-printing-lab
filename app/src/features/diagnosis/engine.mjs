@@ -41,7 +41,8 @@ export const SCOPES = ['case', 'printer_history', 'model', 'lab']
 // verifyMinutes: your time for the test print (a Benchy) once a fix seems to work, when the printer is Down.
 // outsideWaitHours: how long the printer stays down while waiting for outside help. It makes asking
 // for help the last resort: only worth it when nothing left is likely to fix it or tell us much.
-const DEFAULT_SETTINGS = { euroMinutes: 5, depth: 2, recurMinutes: 180, verifyMinutes: 60, outsideWaitHours: 48 }
+// One hour of the owner's time = €15, so €1 = 4 min (owner, 2026-12-11).
+const DEFAULT_SETTINGS = { euroMinutes: 4, depth: 2, recurMinutes: 180, verifyMinutes: 60, outsideWaitHours: 48 }
 /** A part step this likely to fix the printer is worth ordering for now, so it is there when needed. */
 export const ORDER_AHEAD = 0.2
 const DEFAULT_FINAL = {
