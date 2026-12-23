@@ -28,6 +28,15 @@
       "port": 4173
     },
     {
+      "name": "diagnosis-prototype",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "prototypes/diagnosis-engine/serve.mjs",
+        "5180"
+      ],
+      "port": 5180
+    },
+    {
       "name": "lab-log-legacy",
       "runtimeExecutable": "node",
       "runtimeArgs": [

@@ -1,14 +1,18 @@
-import { Alert, Anchor, Button, Divider, Group, Loader, Menu, Modal, Stack, Text, TextInput, Textarea, Title } from '@mantine/core'
+import { Alert, Anchor, Button, Divider, Group, Loader, Menu, Modal, Stack, Tabs, Text, TextInput, Textarea, Title } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import { IconChevronLeft, IconCircleCheck, IconDots, IconPencil, IconRotate, IconTrash } from '@tabler/icons-react'
+import { IconChevronLeft, IconCircleCheck, IconDots, IconNotes, IconPencil, IconRotate, IconStethoscope, IconTrash } from '@tabler/icons-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useIsManager } from '../../lib/auth'
-import { formatDate, formatDateTime } from '../../lib/format'
+import { formatDate, formatDateTime, suggestTitle } from '../../lib/format'
 import { StatusBadge } from '../printers/StatusBadge'
 import { ReportButton } from '../reports/PrinterReports'
 import { IssueReports } from '../reports/IssueReports'
+import { SplitPane } from '../../components/SplitPane'
+import { useDiagnosis } from '../diagnosis/api'
+import { DiagnosisPanel } from '../diagnosis/DiagnosisPanel'
 import { Assistant } from './Assistant'
+import classes from './IssuePage.module.css'
 import { IssueStatusBadge } from './IssueStatusBadge'
 import { EntryComposer, Timeline } from './Timeline'
 import { useDeleteIssue, useEntries, useIssue, useUpdateIssue, type IssueWithPrinter } from './api'
@@ -38,9 +42,14 @@ function IssueDetails({ issue }: { issue: IssueWithPrinter }) {
   const [dialog, setDialog] = useState<'resolve' | 'edit' | null>(null)
   const update = useUpdateIssue(issue.id)
   const resolved = issue.status === 'resolved'
+  const diagnosis = useDiagnosis(issue.id)
+  // Laptop: log and troubleshooter side by side under a shared header. Phone: one column.
+  const wide = useMediaQuery('(min-width: 75em)', false)
+  const hasTroubleshooter = isManager || !!diagnosis.data
+  const [phoneTab, setPhoneTab] = useState('log')
 
-  return (
-    <Stack gap="md" maw={640}>
+  const header = (
+    <Stack gap={4}>
       <Group justify="space-between" wrap="nowrap">
         <Anchor
           component={Link}
@@ -57,36 +66,37 @@ function IssueDetails({ issue }: { issue: IssueWithPrinter }) {
         </Anchor>
         <StatusBadge status={issue.printer.status} />
       </Group>
-
-      <Stack gap={4}>
-        <Group justify="space-between" wrap="nowrap" align="flex-start">
-          <Title order={2} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-            {issue.title}
-          </Title>
-          <Group gap={4} wrap="nowrap" mt={4} style={{ flexShrink: 0 }}>
-            <IssueStatusBadge status={issue.status} size="lg" />
-            {isManager && (
-              <Menu position="bottom-end">
-                <Menu.Target>
-                  <Button variant="subtle" color="gray" w={44} h={44} p={0} aria-label="Issue actions">
-                    <IconDots size={20} />
-                  </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item py="sm" leftSection={<IconPencil size={18} stroke={1.6} />} onClick={() => setDialog('edit')}>
-                    Edit or delete issue
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-            )}
-          </Group>
+      <Group justify="space-between" wrap="nowrap" align="flex-start">
+        <Title order={2} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+          {issue.title}
+        </Title>
+        <Group gap={4} wrap="nowrap" mt={4} style={{ flexShrink: 0 }}>
+          <IssueStatusBadge status={issue.status} size="lg" />
+          {isManager && (
+            <Menu position="bottom-end">
+              <Menu.Target>
+                <Button variant="subtle" color="gray" w={44} h={44} p={0} aria-label="Issue actions">
+                  <IconDots size={20} />
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item py="sm" leftSection={<IconPencil size={18} stroke={1.6} />} onClick={() => setDialog('edit')}>
+                  Edit or delete issue
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+          )}
         </Group>
-        <Text size="sm" c="dimmed" title={formatDateTime(issue.created_at)}>
-          Opened {formatDate(issue.created_at)}
-          {issue.author?.name ? ` by ${issue.author.name}` : ''}
-        </Text>
-      </Stack>
+      </Group>
+      <Text size="sm" c="dimmed" title={formatDateTime(issue.created_at)}>
+        Opened {formatDate(issue.created_at)}
+        {issue.author?.name ? ` by ${issue.author.name}` : ''}
+      </Text>
+    </Stack>
+  )
 
+  const summary = (
+    <>
       {issue.description && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{issue.description}</Text>}
 
       {resolved && (
@@ -118,8 +128,11 @@ function IssueDetails({ issue }: { issue: IssueWithPrinter }) {
           </Button>
         ))}
       {update.error && dialog === null && <Alert color="red">Couldn't save: {update.error.message}</Alert>}
+    </>
+  )
 
-      <Divider />
+  const log = (
+    <>
       <Title order={3}>Log</Title>
       {isManager && !resolved && <Assistant issueId={issue.id} />}
       {isManager && <EntryComposer issueId={issue.id} />}
@@ -127,24 +140,95 @@ function IssueDetails({ issue }: { issue: IssueWithPrinter }) {
       {!isManager && !resolved && <ReportButton printer={issue.printer} issue={issue} />}
       <IssueReports issueId={issue.id} />
       <Timeline issueId={issue.id} />
+    </>
+  )
 
+  const troubleshooter = <DiagnosisPanel issueId={issue.id} printerStatus={issue.printer.status} isManager={isManager} />
+
+  const dialogs = (
+    <>
       {dialog === 'resolve' && <ResolveModal issue={issue} onClose={() => setDialog(null)} />}
       {dialog === 'edit' && <EditIssueModal issue={issue} onClose={() => setDialog(null)} />}
+    </>
+  )
+
+  if (wide && hasTroubleshooter) {
+    return (
+      <Stack gap="md" className={classes.wide}>
+        {header}
+        <SplitPane
+          storageKey="issue-split"
+          leftLabel="log"
+          rightLabel="troubleshooter"
+          left={
+            <Stack gap="md">
+              {summary}
+              <Divider />
+              {log}
+            </Stack>
+          }
+          right={troubleshooter}
+        />
+        {dialogs}
+      </Stack>
+    )
+  }
+
+  // Phone and narrow screens: switch between the log and the troubleshooter with tabs.
+  if (hasTroubleshooter) {
+    return (
+      <Stack gap="md" maw={720}>
+        {header}
+        <Tabs value={phoneTab} onChange={(v) => setPhoneTab(v ?? 'log')}>
+          <Tabs.List grow>
+            <Tabs.Tab value="log" leftSection={<IconNotes size={18} stroke={1.6} />} h={44}>
+              Log
+            </Tabs.Tab>
+            <Tabs.Tab value="troubleshooter" leftSection={<IconStethoscope size={18} stroke={1.6} />} h={44}>
+              Troubleshooter
+            </Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="log" pt="md">
+            <Stack gap="md">
+              {summary}
+              <Divider />
+              {log}
+            </Stack>
+          </Tabs.Panel>
+          <Tabs.Panel value="troubleshooter" pt="md">
+            {troubleshooter}
+          </Tabs.Panel>
+        </Tabs>
+        {dialogs}
+      </Stack>
+    )
+  }
+
+  return (
+    <Stack gap="md" maw={720}>
+      {header}
+      {summary}
+      <Divider />
+      {log}
+      {dialogs}
     </Stack>
   )
 }
 
-/** Resolve with a one-line summary; suggests the latest Fix entry. */
+/** Resolve with a one-line summary; suggests the latest Fix entry. Once fixed, the title by default
+ *  names the fix (the symptoms stay in the description). */
 function ResolveModal({ issue, onClose }: { issue: IssueWithPrinter; onClose: () => void }) {
   const entries = useEntries(issue.id)
   const update = useUpdateIssue(issue.id)
   const latestFix = entries.data?.find((e) => e.kind === 'fix')?.body.split('\n')[0] ?? ''
   const [summary, setSummary] = useState(issue.resolution || latestFix)
+  const [editedTitle, setEditedTitle] = useState<string | null>(null)
+  const title = editedTitle ?? (summary.trim() ? suggestTitle(summary) : issue.title)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     update.mutate(
-      { status: 'resolved', resolution: summary.trim(), resolved_at: new Date().toISOString() },
+      { status: 'resolved', resolution: summary.trim(), resolved_at: new Date().toISOString(), title: title.trim() || issue.title },
       { onSuccess: onClose },
     )
   }
@@ -161,6 +245,13 @@ function ResolveModal({ issue, onClose }: { issue: IssueWithPrinter; onClose: ()
             data-autofocus
             value={summary}
             onChange={(e) => setSummary(e.currentTarget.value)}
+          />
+          <TextInput
+            label="Title"
+            description={`Now names the fix. Was: ${issue.title}`}
+            maxLength={200}
+            value={title}
+            onChange={(e) => setEditedTitle(e.currentTarget.value)}
           />
           {issue.printer.status !== 'ok' && (
             <Text size="sm" c="dimmed">

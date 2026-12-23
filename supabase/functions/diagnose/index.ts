@@ -7,7 +7,7 @@
 // Config (optional secrets, defaults below): SAIA_BASE_URL, SAIA_MODEL, BLABLADOR_BASE_URL, BLABLADOR_MODEL.
 // SAIA_MODEL may list several models, comma-separated: each is tried in turn until one answers.
 //
-// Access: the daily-limit RPC runs with the caller's token, so only managers get past it.
+// Access: the limits RPC (1 a second, 400 an hour, 800 a day) runs with the caller's token, so only managers get past it.
 // Deployed with --no-verify-jwt because the RPC itself checks the token.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -99,12 +99,24 @@ class ProviderError extends Error {
 
 type ProviderLimit = { remaining: number; limit: number | null } | null
 
-/** SAIA's daily request budget from its rate-limit headers (docs.ai.gwdg.de → API basics). */
+/** First of these headers that holds a number. */
+function headerNumber(headers: Headers, names: string[]): number | null {
+  for (const name of names) {
+    const value = headers.get(name)
+    if (value !== null && value.trim() !== '' && !Number.isNaN(Number(value))) return Number(value)
+  }
+  return null
+}
+
+/**
+ * SAIA's daily request budget from its rate-limit headers. Our key gets
+ * x-ratelimit-*-requests-day (checked 2026-12-10); the docs (docs.ai.gwdg.de → API basics) show
+ * x-ratelimit-*-day, so both are read.
+ */
 function dailyLimit(headers: Headers): ProviderLimit {
-  const remaining = Number(headers.get('x-ratelimit-remaining-day'))
-  if (!headers.has('x-ratelimit-remaining-day') || Number.isNaN(remaining)) return null
-  const limit = Number(headers.get('x-ratelimit-limit-day'))
-  return { remaining, limit: headers.has('x-ratelimit-limit-day') && !Number.isNaN(limit) ? limit : null }
+  const remaining = headerNumber(headers, ['x-ratelimit-remaining-requests-day', 'x-ratelimit-remaining-day'])
+  if (remaining === null) return null
+  return { remaining, limit: headerNumber(headers, ['x-ratelimit-limit-requests-day', 'x-ratelimit-limit-day']) }
 }
 
 async function chat(p: Provider, system: string, user: string): Promise<{ text: string; providerLimit: ProviderLimit }> {
@@ -209,10 +221,10 @@ Deno.serve(async (req) => {
   }
   if (!/^[0-9a-f-]{36}$/i.test(issueId)) return json({ error: 'Missing or invalid issue_id.' }, 400)
 
-  // Managers only, and a shared daily limit. Checked before any paid-for call.
+  // Managers only, and the assistant's limits. Checked before any call to the model.
   const quota = await db.rpc('assistant_take_quota', { issue: issueId })
   if (quota.error) {
-    if (quota.error.code === 'P0429') return json({ error: 'busy', message: 'The assistant has reached today’s limit. Try again tomorrow.' }, 429)
+    if (quota.error.code === 'P0429') return json({ error: 'busy', message: `The assistant has reached its ${/Hourly/.test(quota.error.message) ? 'hourly limit (400 an hour). Try again within the hour' : 'daily limit (800 a day). Try again tomorrow'}.` }, 429)
     return json({ error: 'Only signed-in managers can ask the assistant.' }, 403)
   }
 

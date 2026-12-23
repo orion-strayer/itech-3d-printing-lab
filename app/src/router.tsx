@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { IssuePage } from './features/issues/IssuePage'
@@ -10,6 +11,10 @@ import { Placeholder } from './pages/Placeholder'
 import { Privacy } from './pages/Privacy'
 import { Search } from './pages/Search'
 import { Users } from './pages/Users'
+
+// Development only: dropped from the built app.
+const DevTroubleshooter = import.meta.env.DEV ? lazy(() => import('./pages/DevTroubleshooter')) : null
+const DevSaveLog = import.meta.env.DEV ? lazy(() => import('./pages/DevSaveLog')) : null
 
 export const router = createBrowserRouter([
   {
@@ -66,6 +71,8 @@ export const router = createBrowserRouter([
           <Placeholder title="Inventory" phase={6} description="Filament, tools and spare parts in the lab." />
         ),
       },
+      ...(DevTroubleshooter ? [{ path: '/dev/troubleshooter', element: <Suspense fallback={null}><DevTroubleshooter /></Suspense> }] : []),
+      ...(DevSaveLog ? [{ path: '/dev/save-log', element: <Suspense fallback={null}><DevSaveLog /></Suspense> }] : []),
       {
         path: '*',
         element: <Placeholder title="Page not found" phase={0} description="This page doesn't exist." />,

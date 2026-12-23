@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AttachmentGallery } from '../../components/AttachmentGallery'
 import { useIsManager } from '../../lib/auth'
-import { formatDateTime, formatWhen } from '../../lib/format'
+import { formatDateTime, formatWhen, symptomTitle } from '../../lib/format'
 import { usePrinterIssues } from '../issues/api'
 import { statusMeta, statusOrder, usePrinter, type PrinterStatus } from '../printers/api'
 import { useAcceptReport, useDeleteReport, useSetReportStatus, type Report, type ReportWithPrinter } from './api'
@@ -146,7 +146,7 @@ function AcceptReportModal({ report, onClose }: { report: Report; onClose: () =>
   const open = issues.data?.filter((i) => i.status === 'open') ?? []
 
   const [choice, setChoice] = useState<'new' | 'existing' | null>(null)
-  const [title, setTitle] = useState(() => report.description.split('\n')[0].slice(0, 120))
+  const [title, setTitle] = useState(() => symptomTitle(report.description))
   const [picked, setPicked] = useState<string | null>(null)
   // The reporter's issue is preselected while it's still open.
   const suggested = open.some((i) => i.id === report.issue_id) ? report.issue_id : null
