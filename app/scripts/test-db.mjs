@@ -83,6 +83,32 @@ await as('authenticated', M, `select * from public.search_issues('BUZZ')`, rows(
 await as('authenticated', M, `select * from public.list_users()`, rows(2))
 await as('authenticated', M, `update public.printers set status = 'down' where id = '${printerId}' returning id`, rows(1))
 
+// Assistant: help links and the limits (SAIA's: 1 a second, 400 an hour, 800 a day)
+await as('authenticated', M, `insert into public.help_links (model, tags, url, title) values ('Ender 3 V3 SE', '{extruder,clicking}', 'https://example.com/fix', 'Extruder clicking') returning id`, ok)
+await as('authenticated', M, `insert into public.help_links (url) values ('javascript:alert(1)')`, denied)
+await as('authenticated', U, `insert into public.help_links (url) values ('https://example.com')`, denied)
+await as('anon', null, `select * from public.help_links`, rows(1))
+await as('authenticated', M, `select public.assistant_take_quota('${issueId}') as left`, (o) => o.ok && o.rows[0].left === 799)
+await as('authenticated', U, `select public.assistant_take_quota('${issueId}')`, denied)
+await as('anon', null, `select public.assistant_take_quota('${issueId}')`, denied)
+await as('authenticated', M, `select * from public.assistant_requests`, denied)
+await as('authenticated', M, `insert into public.assistant_requests (user_id) values ('${M}')`, denied)
+// A second request within the second waits instead of failing.
+await as('authenticated', M, `select public.assistant_take_quota('${issueId}') as left`, (o) => o.ok && o.rows[0].left === 798)
+await db.exec(`insert into public.assistant_requests (user_id, created_at) select '${M}', now() - interval '10 minutes' from generate_series(1, 398)`)
+await as('authenticated', M, `select public.assistant_take_quota('${issueId}')`, (o) => !o.ok && /Hourly assistant limit reached/.test(o.error))
+await db.exec(`insert into public.assistant_requests (user_id, created_at) select '${M}', now() - interval '3 hours' from generate_series(1, 400)`)
+await as('authenticated', M, `select public.assistant_take_quota('${issueId}')`, (o) => !o.ok && /Daily assistant limit reached/.test(o.error))
+
+// Troubleshooter: case graph and answers per issue
+await as('authenticated', M, `insert into public.diagnoses (issue_id, graph) values ('${issueId}', '{"hypotheses":[]}') returning updated_by`, (o) => o.ok && o.rows[0].updated_by === M)
+await as('authenticated', M, `insert into public.diagnoses (issue_id, graph) values ('${issueId}', '[]')`, denied)
+await as('authenticated', M, `update public.diagnoses set answers = '[{"action":"t","outcome":"x"}]' where issue_id = '${issueId}' returning issue_id`, rows(1))
+await as('authenticated', M, `update public.diagnoses set answers = '{}' where issue_id = '${issueId}'`, denied)
+await as('authenticated', U, `update public.diagnoses set answers = '[]' returning issue_id`, rows(0))
+await as('authenticated', U, `insert into public.diagnoses (issue_id, graph) values ('${issueId}', '{}')`, denied)
+await as('authenticated', U, `select * from public.diagnoses`, rows(1))
+
 // Anonymous visitor
 await as('anon', null, `select * from public.printers`, rows(1))
 await as('anon', null, `select * from public.entries`, rows(1))
@@ -100,6 +126,8 @@ await as('anon', null, `insert into public.feedback (message, page_url) values (
 await as('anon', null, `select * from public.feedback`, rows(0))
 await as('anon', null, `select * from public.search_issues('buzz')`, rows(1))
 await as('anon', null, `select public.list_users()`, denied)
+await as('anon', null, `select * from public.diagnoses`, rows(1))
+await as('anon', null, `delete from public.diagnoses returning issue_id`, rows(0))
 await as('anon', null, `insert into storage.objects (bucket_id, name) values ('report-photos', 'r/1.jpg')`, ok)
 await as('anon', null, `insert into storage.objects (bucket_id, name) values ('media', 'x.jpg')`, denied)
 

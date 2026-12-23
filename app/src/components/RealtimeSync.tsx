@@ -10,6 +10,7 @@ const affects: Record<string, QueryKey[]> = {
   entries: [['entries'], ['issues'], ['search']], // issue cards count entries
   reports: [['reports'], ['inbox-count']],
   feedback: [['feedback'], ['inbox-count']],
+  diagnoses: [['diagnoses']],
 }
 
 /**

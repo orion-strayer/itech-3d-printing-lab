@@ -449,6 +449,12 @@
     }
   },
 
+  // Diagnosis assistant: the function checks the caller's token itself (through the
+  // assistant_take_quota RPC), so the gateway's legacy JWT check is off.
+  "functions": {
+    "diagnose": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

@@ -1,0 +1,78 @@
+.split {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+
+.pane {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 2px 12px 80px 2px;
+
+  /* Closed: stays in its grid column (0 wide) so the other columns don't shift. */
+  &[data-closed] {
+    visibility: hidden;
+    padding: 0;
+    overflow: hidden;
+  }
+}
+
+.handle {
+  cursor: col-resize;
+  touch-action: none;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 5px;
+    border-radius: 2px;
+    background: var(--mantine-color-default-border);
+    transition: background 120ms;
+  }
+
+  &:hover::before,
+  &:focus-visible::before,
+  &:active::before {
+    background: var(--mantine-primary-color-filled);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  /* A closed pane leaves a strip with its name: tap or drag it to open the pane again. */
+  &[data-closed] {
+    cursor: pointer;
+
+    &::before {
+      inset: 0;
+      border-radius: 6px;
+      background: var(--mantine-color-default-hover);
+      border: 1px solid var(--mantine-color-default-border);
+    }
+
+    &:hover::before,
+    &:focus-visible::before {
+      background: var(--mantine-color-default-hover);
+      border-color: var(--mantine-primary-color-filled);
+    }
+  }
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+.stripLabel {
+  writing-mode: vertical-rl;
+  text-transform: capitalize;
+}

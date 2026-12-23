@@ -1,10 +1,26 @@
-import { ActionIcon, Alert, Badge, Button, Card, Group, Menu, SegmentedControl, Stack, Text, Textarea } from '@mantine/core'
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Group,
+  Menu,
+  SegmentedControl,
+  Stack,
+  Text,
+  TextInput,
+  Textarea,
+  Timeline as MantineTimeline,
+} from '@mantine/core'
 import { IconDots, IconPencil, IconTrash } from '@tabler/icons-react'
 import { useState, type FormEvent } from 'react'
 import { AttachmentGallery } from '../../components/AttachmentGallery'
 import { AttachmentPicker } from '../../components/AttachmentPicker'
+import { RichText } from '../../components/RichText'
 import { useIsManager } from '../../lib/auth'
-import { formatDateTime, formatWhen } from '../../lib/format'
+import { formatDateTime, formatDay, formatTime, fromLocalInput, toLocalInput } from '../../lib/format'
 import { MB, removeAttachments, uploadFiles } from '../../lib/media'
 import {
   entryKindMeta,
@@ -68,6 +84,7 @@ export function EntryComposer({ issueId }: { issueId: string }) {
           <Textarea
             aria-label="Entry text"
             placeholder={placeholders[kind]}
+            description="Start lines with “- ” for a list; indent for a sub-list."
             autosize
             minRows={2}
             value={body}
@@ -106,22 +123,23 @@ export function KindBadge({ kind }: { kind: EntryKind }) {
   )
 }
 
-function EntryCard({ entry }: { entry: Entry }) {
+function EntryBody({ entry }: { entry: Entry }) {
   const isManager = useIsManager()
   const update = useUpdateEntry()
   const remove = useDeleteEntry()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(entry.body)
   const [kind, setKind] = useState(entry.kind)
+  const [when, setWhen] = useState(toLocalInput(entry.created_at))
   const edited = new Date(entry.updated_at).getTime() - new Date(entry.created_at).getTime() > 60_000
 
   return (
-    <Card withBorder padding="md">
-      <Group justify="space-between" wrap="nowrap" mb={6}>
+    <Box>
+      <Group justify="space-between" wrap="nowrap" mb={6} mih={28}>
         <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
           <KindBadge kind={entry.kind} />
           <Text size="sm" c="dimmed" title={formatDateTime(entry.created_at)} truncate>
-            {formatWhen(entry.created_at)}
+            {formatTime(entry.created_at)}
             {entry.author?.name ? ` · ${entry.author.name}` : ''}
             {edited ? ' · edited' : ''}
           </Text>
@@ -158,6 +176,13 @@ function EntryCard({ entry }: { entry: Entry }) {
             <SegmentedControl fullWidth data={kindOptions} value={kind} onChange={(k) => setKind(k as EntryKind)} />
           )}
           <Textarea aria-label="Entry text" autosize minRows={2} value={draft} onChange={(e) => setDraft(e.currentTarget.value)} />
+          <TextInput
+            type="datetime-local"
+            label="Date and time"
+            description="Change it for something that happened earlier."
+            value={when}
+            onChange={(e) => setWhen(e.currentTarget.value)}
+          />
           {update.error && <Alert color="red">Couldn't save: {update.error.message}</Alert>}
           <Group justify="flex-end">
             <Button
@@ -167,6 +192,7 @@ function EntryCard({ entry }: { entry: Entry }) {
                 setEditing(false)
                 setDraft(entry.body)
                 setKind(entry.kind)
+                setWhen(toLocalInput(entry.created_at))
               }}
             >
               Cancel
@@ -174,34 +200,66 @@ function EntryCard({ entry }: { entry: Entry }) {
             <Button
               h={44}
               loading={update.isPending}
-              disabled={!draft.trim() && entry.attachments.length === 0}
-              onClick={() =>
-                update.mutate({ id: entry.id, kind, body: draft.trim() }, { onSuccess: () => setEditing(false) })
-              }
+              disabled={(!draft.trim() && entry.attachments.length === 0) || !fromLocalInput(when)}
+              onClick={() => {
+                const createdAt = fromLocalInput(when)
+                const dateChanged = createdAt && when !== toLocalInput(entry.created_at)
+                update.mutate(
+                  { id: entry.id, kind, body: draft.trim(), ...(dateChanged ? { created_at: createdAt } : {}) },
+                  { onSuccess: () => setEditing(false) },
+                )
+              }}
             >
               Save
             </Button>
           </Group>
         </Stack>
       ) : (
-        entry.body && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{entry.body}</Text>
+        entry.body && (
+          <Stack gap={4}>
+            <RichText text={entry.body} />
+          </Stack>
+        )
       )}
       <AttachmentGallery attachments={entry.attachments} />
       {remove.error && <Alert color="red" mt="sm">Couldn't delete: {remove.error.message}</Alert>}
-    </Card>
+    </Box>
   )
 }
 
-/** An issue's entries, newest first. */
+/** An issue's entries as a timeline, newest first, grouped by day. */
 export function Timeline({ issueId }: { issueId: string }) {
   const entries = useEntries(issueId)
   if (entries.error) return <Alert color="red">Couldn't load the log: {entries.error.message}</Alert>
   if (entries.isPending) return null
   if (entries.data.length === 0) return <Text c="dimmed">No entries yet.</Text>
+
+  const days: { day: string; entries: Entry[] }[] = []
+  for (const entry of entries.data) {
+    const day = formatDay(entry.created_at)
+    if (days.at(-1)?.day === day) days.at(-1)!.entries.push(entry)
+    else days.push({ day, entries: [entry] })
+  }
+
   return (
-    <Stack gap="sm">
-      {entries.data.map((entry) => (
-        <EntryCard key={entry.id} entry={entry} />
+    <Stack gap="lg">
+      {days.map(({ day, entries: dayEntries }) => (
+        <Stack key={day} gap="sm">
+          <Text fw={600} size="sm" tt="uppercase" c="dimmed">
+            {day}
+          </Text>
+          <MantineTimeline bulletSize={16} lineWidth={2}>
+            {dayEntries.map((entry) => (
+              <MantineTimeline.Item
+                key={entry.id}
+                bullet={<Box w={8} h={8} bg={`${entryKindMeta[entry.kind].color}.6`} style={{ borderRadius: '50%' }} />}
+                pb="sm"
+              >
+                <EntryBody entry={entry} />
+              </MantineTimeline.Item>
+            ))}
+          </MantineTimeline>
+        </Stack>
       ))}
     </Stack>
   )

@@ -29,3 +29,5 @@ Newest first. One line per item, with the date.
 - 2026-12-04: Added GitHub Actions CI (lint + typecheck + build).
 - 2026-12-04: Applied the owner's design: Roboto (Light body), navy/blue/gray/white Mantine theme, navy-tinted dark mode, recoloured logo.
 - 2026-12-04: Wrote README, CLAUDE.md and the context docs.
+- 2026-12-10: Fixed the five problems the owner hit using the prototype on Prusa 1 (engine, prototype and app): a fix is judged by a direct check, then one Benchy (a failed Benchy means the fix failed); the Benchy counts in the total time only; outside help includes a 48 h wait (setting) so it comes last; a step's typed note survives switching pages until answered; each done step opens to show how its result moved the odds.
+

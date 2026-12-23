@@ -1,0 +1,5 @@
+/* Laptop: header, then log and troubleshooter fill the rest of the screen and scroll on their own. */
+.wide {
+  height: calc(100dvh - 56px - 2 * var(--mantine-spacing-md));
+  min-height: 480px;
+}

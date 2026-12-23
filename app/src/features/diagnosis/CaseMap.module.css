@@ -1,0 +1,109 @@
+.canvas {
+  position: relative;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.group {
+  position: absolute;
+  border: 1px dashed var(--mantine-color-yellow-filled);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mantine-color-yellow-filled) 6%, transparent);
+}
+
+.groupLabel {
+  padding: 3px 10px 0;
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 6px;
+  background: var(--mantine-color-body);
+  transition: opacity 120ms;
+  overflow: hidden;
+
+  &[data-kind='symptom'] {
+    border-style: dotted;
+    border-radius: 18px;
+  }
+
+  &[data-kind='test'] {
+    border-left: 4px solid var(--mantine-color-blue-filled);
+  }
+
+  &[data-kind='fix'] {
+    border-right: 4px solid var(--mantine-color-teal-filled);
+  }
+
+  &[data-suggested] {
+    border-color: var(--mantine-primary-color-filled);
+    box-shadow: 0 0 0 1px var(--mantine-primary-color-filled);
+  }
+
+  &[data-done] {
+    opacity: 0.65;
+  }
+
+  &[data-selected] {
+    outline: 2px solid var(--mantine-primary-color-filled);
+  }
+
+  &[data-dim] {
+    opacity: 0.2;
+  }
+
+  &:hover {
+    background: var(--mantine-color-default-hover);
+  }
+}
+
+.label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  &[data-oneline] {
+    -webkit-line-clamp: 1;
+  }
+}
+
+.prob {
+  position: relative;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--mantine-color-default-hover);
+  overflow: hidden;
+}
+
+.probFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--mantine-primary-color-filled) 55%, transparent);
+}
+
+.probText {
+  position: relative;
+  padding-left: 4px;
+  line-height: 14px;
+  font-size: 10px;
+}
+
+.panel {
+  width: 320px;
+  flex-shrink: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: 12px;
+  border-left: 1px solid var(--mantine-color-default-border);
+}

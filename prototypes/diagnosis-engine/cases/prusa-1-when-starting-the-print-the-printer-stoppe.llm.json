@@ -1,0 +1,1898 @@
+{
+  "version": 1,
+  "author": "Built by build-graph.mjs on 2026-12-09T21:49 with qwen3.5-397b-a17b, deepseek-v4.1-flash-1017.",
+  "case": {
+    "id": "prusa-1-when-starting-the-print-the-printer-stoppe",
+    "title": "MINTEMP BED and Z-leveling enforced",
+    "printer": "Prusa 1",
+    "model": "Prusa i3 MK3S+",
+    "issue_id": "496a06a9-7603-4b50-8da6-d47006542c32",
+    "summary": "ERR: MINTEMP BED error persists after restart",
+    "issue_title": "When starting the print, the printer stopped before even extruding anything",
+    "printer_status": "down"
+  },
+  "hypotheses": [
+    {
+      "id": "bed_thermistor_connector_loose",
+      "label": "Bed thermistor connector loose or unplugged",
+      "short": "Loose bed thermistor",
+      "why": "The heatbed thermistor connector may not be latched into the Einsy board, so the bed temperature reads as disconnected and triggers MINTEMP BED.",
+      "prior": "common",
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "there is a latch on the connector that needs to snap in place",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "factors": [
+        {
+          "symptom": "thermistor_connector_latch",
+          "effect": "raises",
+          "why": "The model documentation calls out the thermistor connector latch as a connection point to check."
+        },
+        {
+          "symptom": "mintemp_fixed_restart",
+          "effect": "raises",
+          "why": "An intermittent connection can show MINTEMP fixed after a connection is regained."
+        }
+      ]
+    },
+    {
+      "id": "bed_thermistor_wiring_damaged",
+      "label": "Bed thermistor wiring damaged or broken",
+      "short": "Damaged thermistor wire",
+      "why": "The bed thermistor wires flex with the bed and can break, causing an open circuit and MINTEMP BED.",
+      "prior": "common",
+      "cites": [
+        {
+          "source": "W11",
+          "quote": "The problem is actually not the thermistor itself, rather the wires.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W8",
+          "quote": "damaged by an overtightened zip-",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "factors": [
+        {
+          "symptom": "bed_thermistor_wiring_failure",
+          "effect": "strongly raises",
+          "why": "The saved sources describe bed thermistor failures as often being wire failures."
+        },
+        {
+          "symptom": "heated_bed_cable_damage",
+          "effect": "raises",
+          "why": "Overtightened zip-ties are a known way to damage heated bed cables."
+        }
+      ]
+    },
+    {
+      "id": "bed_thermistor_failed",
+      "label": "Bed thermistor failed",
+      "short": "Failed thermistor",
+      "why": "The heatbed thermistor itself may have failed open or shorted, so the bed temperature readout is invalid.",
+      "prior": "occasional",
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "MINTEMP BED - problem with the heatbed temperature readout.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W4",
+          "quote": "bed temperature sensor",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ],
+      "factors": [
+        {
+          "symptom": "bed_temperature_sensor",
+          "effect": "raises",
+          "why": "The bed temperature sensor is the part being replaced in a documented MINTEMP BED repair."
+        }
+      ]
+    },
+    {
+      "id": "low_ambient_cold",
+      "label": "Cold ambient below 10 C",
+      "short": "Cold ambient",
+      "why": "MINTEMP is triggered when the heatbed temperature readout drops below 10 C, which can happen in a cold room.",
+      "prior": "occasional",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "drops below 10°C",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        },
+        {
+          "source": "W12",
+          "quote": "Prusa recommends a 17 C room temperature",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ],
+      "factors": [
+        {
+          "symptom": "mintemp_low_ambient",
+          "effect": "strongly raises",
+          "why": "The handbook says MINTEMP can be caused by low ambient temperature below 10 C."
+        },
+        {
+          "symptom": "cold_room_workaround",
+          "effect": "raises",
+          "why": "Cold-room workarounds are documented for MINTEMP on MK3 printers."
+        }
+      ]
+    },
+    {
+      "id": "einsy_bed_input_failure",
+      "label": "Einsy RAMBo bed thermistor input failure",
+      "short": "Einsy input fault",
+      "why": "The bed thermistor input on the Einsy board may be faulty, so a good thermistor still reads as MINTEMP BED.",
+      "prior": "rare",
+      "cites": [
+        {
+          "source": "W9",
+          "quote": "swapped the hotend and heated bed connectors on the Einsy",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "factors": [
+        {
+          "symptom": "thermistor_swapped_readout",
+          "effect": "raises",
+          "why": "Swapping thermistor connectors is a documented way to isolate a board input fault."
+        }
+      ]
+    },
+    {
+      "id": "firmware_thermistor_config",
+      "label": "Firmware thermistor pin or type misconfiguration",
+      "short": "Firmware config",
+      "why": "Firmware may be reading the wrong thermistor input or wrong thermistor type, producing a persistent MINTEMP BED.",
+      "prior": "rare",
+      "cites": [
+        {
+          "source": "W10",
+          "quote": "firmware wanted to read from T1 which was disconnected",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "factors": [
+        {
+          "symptom": "firmware_thermistor_pin",
+          "effect": "strongly raises",
+          "why": "A documented case had MINTEMP because firmware expected a thermistor on a different pin."
+        }
+      ]
+    },
+    {
+      "id": "bed_thermistor_cable_shorted",
+      "label": "Bed thermistor cable shorted or pinched",
+      "short": "Shorted cable",
+      "why": "A pinched or shorted bed thermistor cable can give an invalid low reading and MINTEMP BED.",
+      "prior": "rare",
+      "cites": [
+        {
+          "source": "W11",
+          "quote": "rather the wires",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        },
+        {
+          "source": "W8",
+          "quote": "damaged by an overtightened zip-",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "factors": [
+        {
+          "symptom": "heated_bed_cable_damage",
+          "effect": "raises",
+          "why": "Damaged heated bed cables can short or pinch the thermistor wiring."
+        },
+        {
+          "symptom": "bed_thermistor_wiring_failure",
+          "effect": "raises",
+          "why": "Wire problems are a known cause of bed thermistor failures."
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Unknown cause",
+      "short": "Unknown cause",
+      "why": "No known cause fits the remaining evidence.",
+      "prior": "occasional",
+      "cites": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "measure_ambient_temp",
+      "kind": "test",
+      "label": "Measure room temperature near printer",
+      "short": "Room temp",
+      "howto": "Use a thermometer or the printer's ambient temperature menu to check whether the air around the printer is below 10 C.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Prusa handbook temperatures",
+          "url": "https://www.fablabnepal.org/storage/uploads/a2983cc5-1ac1-49b4-845c-1021ac2cc41a/Prusa-MKS3i.pdf"
+        },
+        {
+          "title": "Cold room MINTEMP video",
+          "url": "https://www.youtube.com/watch?v=ouMLaSi1HFo"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "below 10°C",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        },
+        {
+          "source": "W12",
+          "quote": "Prusa recommends a 17 C room temperature",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "below_10",
+          "label": "Below 10 C"
+        },
+        {
+          "id": "above_10",
+          "label": "Above 10 C"
+        },
+        {
+          "id": "unknown",
+          "label": "Unknown"
+        }
+      ],
+      "expect": {
+        "default": {
+          "below_10": "rarely",
+          "above_10": "usually",
+          "unknown": "sometimes"
+        },
+        "low_ambient_cold": {
+          "below_10": "almost always",
+          "above_10": "almost never",
+          "unknown": "rarely"
+        }
+      }
+    },
+    {
+      "id": "inspect_bed_thermistor_connector",
+      "kind": "test",
+      "label": "Inspect bed thermistor connector on Einsy",
+      "short": "Thermistor plug",
+      "howto": "Power off, open the Einsy electronics box, and check that the bed thermistor plug is fully seated with its latch snapped.",
+      "who": "manager",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Prusa MINTEMP article",
+          "url": "https://help.prusa3d.com/article/mintemp-error-and-mintemp-bed_2169"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "there is a latch on the connector that needs to snap in place",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "loose",
+          "label": "Loose or unlatched"
+        },
+        {
+          "id": "seated",
+          "label": "Seated and latched"
+        },
+        {
+          "id": "damaged",
+          "label": "Connector damaged"
+        }
+      ],
+      "expect": {
+        "default": {
+          "loose": "sometimes",
+          "seated": "usually",
+          "damaged": "rarely"
+        },
+        "bed_thermistor_connector_loose": {
+          "loose": "almost always",
+          "seated": "rarely",
+          "damaged": "almost never"
+        },
+        "bed_thermistor_wiring_damaged": {
+          "loose": "sometimes",
+          "seated": "usually",
+          "damaged": "sometimes"
+        },
+        "bed_thermistor_failed": {
+          "loose": "rarely",
+          "seated": "usually",
+          "damaged": "rarely"
+        },
+        "einsy_bed_input_failure": {
+          "loose": "rarely",
+          "seated": "usually",
+          "damaged": "rarely"
+        },
+        "firmware_thermistor_config": {
+          "loose": "rarely",
+          "seated": "usually",
+          "damaged": "rarely"
+        },
+        "bed_thermistor_cable_shorted": {
+          "loose": "rarely",
+          "seated": "usually",
+          "damaged": "sometimes"
+        },
+        "low_ambient_cold": {
+          "loose": "rarely",
+          "seated": "usually",
+          "damaged": "rarely"
+        }
+      }
+    },
+    {
+      "id": "wiggle_bed_thermistor_cable",
+      "kind": "test",
+      "label": "Wiggle bed thermistor cable while watching temperature",
+      "short": "Wiggle cable",
+      "howto": "With the printer on and showing bed temperature, gently flex the bed thermistor cable near the bed and board and watch for jumps or MINTEMP.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Bed thermistor wiring failure",
+          "url": "https://forum.prusa3d.com/forum/hardware-firmware-and-software-help/bed-thermistor-failing-known-issue"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W11",
+          "quote": "rather the wires",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "reading_jumps",
+          "label": "Reading jumps"
+        },
+        {
+          "id": "stable",
+          "label": "Reading stable"
+        },
+        {
+          "id": "error_clears",
+          "label": "Error clears"
+        }
+      ],
+      "expect": {
+        "default": {
+          "reading_jumps": "sometimes",
+          "stable": "usually",
+          "error_clears": "rarely"
+        },
+        "bed_thermistor_wiring_damaged": {
+          "reading_jumps": "usually",
+          "stable": "sometimes",
+          "error_clears": "sometimes"
+        },
+        "bed_thermistor_connector_loose": {
+          "reading_jumps": "sometimes",
+          "stable": "sometimes",
+          "error_clears": "sometimes"
+        },
+        "bed_thermistor_cable_shorted": {
+          "reading_jumps": "usually",
+          "stable": "sometimes",
+          "error_clears": "rarely"
+        },
+        "bed_thermistor_failed": {
+          "reading_jumps": "rarely",
+          "stable": "usually",
+          "error_clears": "rarely"
+        },
+        "einsy_bed_input_failure": {
+          "reading_jumps": "rarely",
+          "stable": "usually",
+          "error_clears": "rarely"
+        },
+        "firmware_thermistor_config": {
+          "reading_jumps": "rarely",
+          "stable": "usually",
+          "error_clears": "rarely"
+        },
+        "low_ambient_cold": {
+          "reading_jumps": "rarely",
+          "stable": "usually",
+          "error_clears": "rarely"
+        }
+      }
+    },
+    {
+      "id": "measure_bed_thermistor_resistance",
+      "kind": "test",
+      "label": "Measure bed thermistor resistance",
+      "short": "Thermistor resistance",
+      "howto": "Power off, unplug the bed thermistor, and measure resistance across its leads at room temperature; compare with the expected thermistor value.",
+      "who": "manager",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Replacing bed temperature sensor",
+          "url": "https://www.youtube.com/watch?v=6psXJMgedAY"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "bed temperature sensor",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "normal",
+          "label": "Normal resistance"
+        },
+        {
+          "id": "open",
+          "label": "Open circuit"
+        },
+        {
+          "id": "short",
+          "label": "Short circuit"
+        },
+        {
+          "id": "unstable",
+          "label": "Unstable reading"
+        }
+      ],
+      "expect": {
+        "default": {
+          "normal": "usually",
+          "open": "sometimes",
+          "short": "rarely",
+          "unstable": "rarely"
+        },
+        "bed_thermistor_failed": {
+          "normal": "rarely",
+          "open": "about half",
+          "short": "sometimes",
+          "unstable": "sometimes"
+        },
+        "bed_thermistor_wiring_damaged": {
+          "normal": "usually",
+          "open": "sometimes",
+          "short": "rarely",
+          "unstable": "sometimes"
+        },
+        "bed_thermistor_connector_loose": {
+          "normal": "usually",
+          "open": "sometimes",
+          "short": "rarely",
+          "unstable": "rarely"
+        },
+        "bed_thermistor_cable_shorted": {
+          "normal": "usually",
+          "open": "rarely",
+          "short": "sometimes",
+          "unstable": "sometimes"
+        },
+        "einsy_bed_input_failure": {
+          "normal": "usually",
+          "open": "rarely",
+          "short": "rarely",
+          "unstable": "rarely"
+        },
+        "firmware_thermistor_config": {
+          "normal": "usually",
+          "open": "rarely",
+          "short": "rarely",
+          "unstable": "rarely"
+        },
+        "low_ambient_cold": {
+          "normal": "usually",
+          "open": "rarely",
+          "short": "rarely",
+          "unstable": "rarely"
+        }
+      }
+    },
+    {
+      "id": "swap_bed_hotend_thermistor_connectors",
+      "kind": "test",
+      "label": "Swap bed and hotend thermistor plugs on Einsy",
+      "short": "Swap thermistors",
+      "howto": "Power off, swap the bed and hotend thermistor connectors on the Einsy board, then power on and note which temperature readout errors.",
+      "who": "manager",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Swapping thermistor connectors",
+          "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-hardware-firmware-and-software-help/mintemp-error-but-hotend-temp-stays-0-after-swapping-thermistors"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W9",
+          "quote": "swapped the hotend and heated bed connectors on the Einsy",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "error_moves_hotend",
+          "label": "Error moves to hotend"
+        },
+        {
+          "id": "error_stays_bed",
+          "label": "Error stays on bed"
+        },
+        {
+          "id": "both_read_ok",
+          "label": "Both read normally"
+        }
+      ],
+      "expect": {
+        "default": {
+          "error_moves_hotend": "sometimes",
+          "error_stays_bed": "sometimes",
+          "both_read_ok": "rarely"
+        },
+        "bed_thermistor_connector_loose": {
+          "error_moves_hotend": "usually",
+          "error_stays_bed": "sometimes",
+          "both_read_ok": "rarely"
+        },
+        "bed_thermistor_wiring_damaged": {
+          "error_moves_hotend": "usually",
+          "error_stays_bed": "sometimes",
+          "both_read_ok": "rarely"
+        },
+        "bed_thermistor_failed": {
+          "error_moves_hotend": "usually",
+          "error_stays_bed": "sometimes",
+          "both_read_ok": "rarely"
+        },
+        "bed_thermistor_cable_shorted": {
+          "error_moves_hotend": "usually",
+          "error_stays_bed": "sometimes",
+          "both_read_ok": "rarely"
+        },
+        "einsy_bed_input_failure": {
+          "error_moves_hotend": "rarely",
+          "error_stays_bed": "usually",
+          "both_read_ok": "rarely"
+        },
+        "firmware_thermistor_config": {
+          "error_moves_hotend": "sometimes",
+          "error_stays_bed": "usually",
+          "both_read_ok": "rarely"
+        },
+        "low_ambient_cold": {
+          "error_moves_hotend": "rarely",
+          "error_stays_bed": "usually",
+          "both_read_ok": "rarely"
+        }
+      }
+    },
+    {
+      "id": "check_firmware_thermistor_config",
+      "kind": "test",
+      "label": "Check firmware thermistor type and pin",
+      "short": "Firmware config",
+      "howto": "Compare the firmware's bed thermistor type and input pin with the MK3S+ wiring; reflash stock firmware if it was changed.",
+      "who": "manager",
+      "minutes": 20,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Firmware thermistor pin issue",
+          "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-hardware-firmware-and-software-help/board-or-thermistor-problem-prusa-reads-low-when-above-150-c"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W10",
+          "quote": "firmware wanted to read from T1 which was disconnected",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "correct",
+          "label": "Correct configuration"
+        },
+        {
+          "id": "wrong",
+          "label": "Wrong configuration"
+        },
+        {
+          "id": "unknown",
+          "label": "Cannot determine"
+        }
+      ],
+      "expect": {
+        "default": {
+          "correct": "usually",
+          "wrong": "rarely",
+          "unknown": "sometimes"
+        },
+        "firmware_thermistor_config": {
+          "correct": "rarely",
+          "wrong": "almost always",
+          "unknown": "rarely"
+        }
+      }
+    },
+    {
+      "id": "inspect_bed_cable_damage",
+      "kind": "test",
+      "label": "Inspect bed thermistor cable for damage",
+      "short": "Cable damage",
+      "howto": "Power off and inspect the bed thermistor cable along the moving bed and zip-tied areas for cuts, pinches, or broken strands.",
+      "who": "anyone",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Selftest wiring checks",
+          "url": "https://help.prusa3d.com/article/selftest-failed-mk3-mk3s-mk3s_2045"
+        },
+        {
+          "title": "Bed thermistor wiring failure",
+          "url": "https://forum.prusa3d.com/forum/hardware-firmware-and-software-help/bed-thermistor-failing-known-issue"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W8",
+          "quote": "damaged by an overtightened zip-",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "damaged",
+          "label": "Damage found"
+        },
+        {
+          "id": "intact",
+          "label": "No damage found"
+        },
+        {
+          "id": "unclear",
+          "label": "Unclear"
+        }
+      ],
+      "expect": {
+        "default": {
+          "damaged": "sometimes",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "bed_thermistor_wiring_damaged": {
+          "damaged": "usually",
+          "intact": "sometimes",
+          "unclear": "sometimes"
+        },
+        "bed_thermistor_cable_shorted": {
+          "damaged": "usually",
+          "intact": "sometimes",
+          "unclear": "sometimes"
+        },
+        "bed_thermistor_connector_loose": {
+          "damaged": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "bed_thermistor_failed": {
+          "damaged": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "einsy_bed_input_failure": {
+          "damaged": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "firmware_thermistor_config": {
+          "damaged": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        },
+        "low_ambient_cold": {
+          "damaged": "rarely",
+          "intact": "usually",
+          "unclear": "sometimes"
+        }
+      }
+    },
+    {
+      "id": "preheat_bed_externally",
+      "kind": "test",
+      "label": "Warm bed and check MINTEMP clears",
+      "short": "Warm bed",
+      "howto": "Gently warm the heatbed with a hair dryer or warm room, then restart and see whether the bed temperature reads normally.",
+      "who": "anyone",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Cold room MINTEMP workaround",
+          "url": "https://www.youtube.com/watch?v=ouMLaSi1HFo"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W12",
+          "quote": "blow-dry your heat bed warm",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "clears",
+          "label": "MINTEMP clears"
+        },
+        {
+          "id": "still_mintemp",
+          "label": "MINTEMP remains"
+        },
+        {
+          "id": "reads_low",
+          "label": "Reads low"
+        }
+      ],
+      "expect": {
+        "default": {
+          "clears": "sometimes",
+          "still_mintemp": "usually",
+          "reads_low": "sometimes"
+        },
+        "low_ambient_cold": {
+          "clears": "almost always",
+          "still_mintemp": "rarely",
+          "reads_low": "sometimes"
+        },
+        "bed_thermistor_connector_loose": {
+          "clears": "rarely",
+          "still_mintemp": "usually",
+          "reads_low": "sometimes"
+        },
+        "bed_thermistor_wiring_damaged": {
+          "clears": "rarely",
+          "still_mintemp": "usually",
+          "reads_low": "sometimes"
+        },
+        "bed_thermistor_failed": {
+          "clears": "rarely",
+          "still_mintemp": "usually",
+          "reads_low": "sometimes"
+        },
+        "einsy_bed_input_failure": {
+          "clears": "rarely",
+          "still_mintemp": "usually",
+          "reads_low": "sometimes"
+        },
+        "firmware_thermistor_config": {
+          "clears": "rarely",
+          "still_mintemp": "usually",
+          "reads_low": "sometimes"
+        },
+        "bed_thermistor_cable_shorted": {
+          "clears": "rarely",
+          "still_mintemp": "usually",
+          "reads_low": "sometimes"
+        }
+      }
+    },
+    {
+      "id": "reseat_bed_thermistor_connector",
+      "kind": "fix",
+      "label": "Reseat bed thermistor connector",
+      "short": "Reseat plug",
+      "howto": "Power off, unplug and replug the bed thermistor connector on the Einsy board until the latch snaps, then restart.",
+      "who": "manager",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Prusa MINTEMP article",
+          "url": "https://help.prusa3d.com/article/mintemp-error-and-mintemp-bed_2169"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "there is a latch on the connector that needs to snap in place",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "bed_thermistor_connector_loose": "almost surely",
+        "bed_thermistor_wiring_damaged": "maybe",
+        "bed_thermistor_failed": "no",
+        "low_ambient_cold": "no",
+        "einsy_bed_input_failure": "no",
+        "firmware_thermistor_config": "no",
+        "bed_thermistor_cable_shorted": "no",
+        "other": "no"
+      }
+    },
+    {
+      "id": "replace_bed_thermistor",
+      "kind": "fix",
+      "label": "Replace bed thermistor",
+      "short": "New thermistor",
+      "howto": "Replace the heatbed thermistor with the correct MK3S+ spare and route the cable without pinching.",
+      "who": "manager",
+      "minutes": 45,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Replacing bed temperature sensor",
+          "url": "https://www.youtube.com/watch?v=6psXJMgedAY"
+        },
+        {
+          "title": "Prusa MINTEMP article",
+          "url": "https://help.prusa3d.com/article/mintemp-error-and-mintemp-bed_2169"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "bed temperature sensor",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ],
+      "resolves": {
+        "bed_thermistor_connector_loose": "maybe",
+        "bed_thermistor_wiring_damaged": "likely",
+        "bed_thermistor_failed": "almost surely",
+        "low_ambient_cold": "no",
+        "einsy_bed_input_failure": "no",
+        "firmware_thermistor_config": "no",
+        "bed_thermistor_cable_shorted": "maybe",
+        "other": "no"
+      },
+      "parts": [
+        {
+          "name": "Bed thermistor",
+          "euros": 15,
+          "days": null
+        }
+      ]
+    },
+    {
+      "id": "replace_bed_thermistor_cable",
+      "kind": "fix",
+      "label": "Replace bed thermistor cable",
+      "short": "New cable",
+      "howto": "Replace or repair the bed thermistor wiring with silicone cable, soldering and insulating the joints.",
+      "who": "manager",
+      "minutes": 60,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Bed thermistor wiring failure",
+          "url": "https://forum.prusa3d.com/forum/hardware-firmware-and-software-help/bed-thermistor-failing-known-issue"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W11",
+          "quote": "replaced most of the wiring in the moving area with silicone wiring",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "bed_thermistor_connector_loose": "maybe",
+        "bed_thermistor_wiring_damaged": "almost surely",
+        "bed_thermistor_failed": "maybe",
+        "low_ambient_cold": "no",
+        "einsy_bed_input_failure": "no",
+        "firmware_thermistor_config": "no",
+        "bed_thermistor_cable_shorted": "likely",
+        "other": "no"
+      },
+      "parts": [
+        {
+          "name": "Bed thermistor cable",
+          "euros": 10,
+          "days": null
+        }
+      ]
+    },
+    {
+      "id": "replace_einsy_board",
+      "kind": "fix",
+      "label": "Replace Einsy RAMBo board",
+      "short": "New Einsy",
+      "howto": "If the bed thermistor input is faulty after swapping tests, replace the Einsy RAMBo board with a known-good MK3S+ board.",
+      "who": "manager",
+      "minutes": 90,
+      "risk": "high",
+      "links": [
+        {
+          "title": "Swapping thermistor connectors",
+          "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-hardware-firmware-and-software-help/mintemp-error-but-hotend-temp-stays-0-after-swapping-thermistors"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W9",
+          "quote": "swapped the hotend and heated bed connectors on the Einsy",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "bed_thermistor_connector_loose": "no",
+        "bed_thermistor_wiring_damaged": "no",
+        "bed_thermistor_failed": "no",
+        "low_ambient_cold": "no",
+        "einsy_bed_input_failure": "likely",
+        "firmware_thermistor_config": "no",
+        "bed_thermistor_cable_shorted": "no",
+        "other": "no"
+      },
+      "parts": [
+        {
+          "name": "Einsy RAMBo board",
+          "euros": 120,
+          "days": null
+        }
+      ]
+    },
+    {
+      "id": "reflash_stock_firmware",
+      "kind": "fix",
+      "label": "Reflash stock MK3S+ firmware",
+      "short": "Reflash firmware",
+      "howto": "Download the current stock Prusa MK3S+ firmware and flash it, then check the thermistor settings.",
+      "who": "manager",
+      "minutes": 30,
+      "euros": 0,
+      "risk": "medium",
+      "links": [
+        {
+          "title": "Firmware thermistor pin issue",
+          "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-hardware-firmware-and-software-help/board-or-thermistor-problem-prusa-reads-low-when-above-150-c"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W10",
+          "quote": "flashed the new firmware to the MK3S",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ],
+      "resolves": {
+        "bed_thermistor_connector_loose": "no",
+        "bed_thermistor_wiring_damaged": "no",
+        "bed_thermistor_failed": "no",
+        "low_ambient_cold": "no",
+        "einsy_bed_input_failure": "no",
+        "firmware_thermistor_config": "likely",
+        "bed_thermistor_cable_shorted": "no",
+        "other": "no"
+      }
+    },
+    {
+      "id": "warm_room_or_enclosure",
+      "kind": "fix",
+      "label": "Warm the room above 10 C",
+      "short": "Warm room",
+      "howto": "Move the printer to a warmer room or heat the lab so the bed stays above 10 C before starting.",
+      "who": "anyone",
+      "minutes": 30,
+      "euros": 0,
+      "risk": "low",
+      "links": [
+        {
+          "title": "Prusa handbook temperatures",
+          "url": "https://www.fablabnepal.org/storage/uploads/a2983cc5-1ac1-49b4-845c-1021ac2cc41a/Prusa-MKS3i.pdf"
+        },
+        {
+          "title": "Cold room MINTEMP video",
+          "url": "https://www.youtube.com/watch?v=ouMLaSi1HFo"
+        }
+      ],
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "drops below 10°C",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ],
+      "resolves": {
+        "bed_thermistor_connector_loose": "no",
+        "bed_thermistor_wiring_damaged": "no",
+        "bed_thermistor_failed": "no",
+        "low_ambient_cold": "likely",
+        "einsy_bed_input_failure": "no",
+        "firmware_thermistor_config": "no",
+        "bed_thermistor_cable_shorted": "no",
+        "other": "no"
+      }
+    },
+    {
+      "id": "check_extrusion_before_stop",
+      "kind": "test",
+      "label": "Check whether any filament was extruded before the stop",
+      "short": "Extrusion check",
+      "howto": "Start a print and watch the nozzle; note whether any filament leaves the nozzle before the printer halts.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "stopped before even"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "no_extrusion",
+          "label": "No extrusion"
+        },
+        {
+          "id": "some_extrusion",
+          "label": "Some extrusion"
+        },
+        {
+          "id": "unclear",
+          "label": "Unclear"
+        }
+      ],
+      "expect": {
+        "default": {
+          "no_extrusion": "usually",
+          "some_extrusion": "rarely",
+          "unclear": "rarely"
+        }
+      }
+    },
+    {
+      "id": "observe_z_leveling_before_extrusion",
+      "kind": "test",
+      "label": "Observe Z-leveling error before extrusion",
+      "short": "Z-leveling check",
+      "howto": "Start a print and note whether the Z-leveling error appears before any filament is extruded.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "Z-leveling enforced"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "z_error_before_extrusion",
+          "label": "Z error before extrusion"
+        },
+        {
+          "id": "no_z_error",
+          "label": "No Z error"
+        },
+        {
+          "id": "other_error",
+          "label": "Other error"
+        }
+      ],
+      "expect": {
+        "default": {
+          "z_error_before_extrusion": "usually",
+          "no_z_error": "sometimes",
+          "other_error": "rarely"
+        }
+      }
+    },
+    {
+      "id": "wait_15_minutes",
+      "kind": "test",
+      "label": "Wait 15 minutes after Z-leveling error",
+      "short": "Wait 15 min",
+      "howto": "Leave the printer for 15 minutes after the Z-leveling error and see whether it recovers or must be cancelled.",
+      "who": "anyone",
+      "minutes": 15,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "15 minutes of waiting"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "recovers",
+          "label": "Recovers"
+        },
+        {
+          "id": "must_cancel",
+          "label": "Must cancel"
+        },
+        {
+          "id": "new_error",
+          "label": "New error"
+        }
+      ],
+      "expect": {
+        "default": {
+          "recovers": "rarely",
+          "must_cancel": "usually",
+          "new_error": "sometimes"
+        }
+      }
+    },
+    {
+      "id": "cancel_print_job",
+      "kind": "test",
+      "label": "Cancel print job and read menu error",
+      "short": "Cancel job",
+      "howto": "Cancel the stuck print job and record the error shown on the main menu.",
+      "who": "anyone",
+      "minutes": 2,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "cancelled the print job"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "mintemp_shown",
+          "label": "MINTEMP shown"
+        },
+        {
+          "id": "no_error",
+          "label": "No error"
+        },
+        {
+          "id": "other_error",
+          "label": "Other error"
+        }
+      ],
+      "expect": {
+        "default": {
+          "mintemp_shown": "usually",
+          "no_error": "sometimes",
+          "other_error": "rarely"
+        }
+      }
+    },
+    {
+      "id": "cut_filament_at_spool",
+      "kind": "fix",
+      "label": "Cut filament at spool to remove spool",
+      "short": "Cut filament",
+      "howto": "Cut the filament above the spool so the spool can be removed, then inspect how much remains in the tube.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "cut it off to take off the spool"
+        }
+      ],
+      "resolves": {
+        "bed_thermistor_connector_loose": "no",
+        "bed_thermistor_wiring_damaged": "no",
+        "bed_thermistor_failed": "no",
+        "low_ambient_cold": "no",
+        "einsy_bed_input_failure": "no",
+        "firmware_thermistor_config": "no",
+        "bed_thermistor_cable_shorted": "no",
+        "other": "no"
+      }
+    },
+    {
+      "id": "power_cycle_printer",
+      "kind": "test",
+      "label": "Power cycle printer and check MINTEMP",
+      "short": "Power cycle",
+      "howto": "Turn the printer off, wait, turn it back on, and record whether MINTEMP BED returns.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "after turning on"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "mintemp_persists",
+          "label": "MINTEMP persists"
+        },
+        {
+          "id": "clears",
+          "label": "MINTEMP clears"
+        },
+        {
+          "id": "other_error",
+          "label": "Other error"
+        }
+      ],
+      "expect": {
+        "default": {
+          "mintemp_persists": "usually",
+          "clears": "sometimes",
+          "other_error": "rarely"
+        }
+      }
+    },
+    {
+      "id": "attempt_menu_unload",
+      "kind": "test",
+      "label": "Try menu filament unload",
+      "short": "Menu unload",
+      "howto": "Use the LCD menu to unload filament and note whether the menu responds.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "menu could not be used to unload the filament"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "menu_unusable",
+          "label": "Menu unusable"
+        },
+        {
+          "id": "unload_works",
+          "label": "Unload works"
+        },
+        {
+          "id": "other_error",
+          "label": "Other error"
+        }
+      ],
+      "expect": {
+        "default": {
+          "menu_unusable": "usually",
+          "unload_works": "sometimes",
+          "other_error": "rarely"
+        }
+      }
+    },
+    {
+      "id": "inspect_tube_for_tpu",
+      "kind": "test",
+      "label": "Inspect filament tube for TPU",
+      "short": "Inspect tube",
+      "howto": "Open the extruder or look through the filament tube to confirm whether TPU remains inside.",
+      "who": "anyone",
+      "minutes": 10,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L1",
+          "quote": "TPU filament is still inside the tube"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "tpu_present",
+          "label": "TPU present"
+        },
+        {
+          "id": "tube_empty",
+          "label": "Tube empty"
+        },
+        {
+          "id": "unclear",
+          "label": "Unclear"
+        }
+      ],
+      "expect": {
+        "default": {
+          "tpu_present": "usually",
+          "tube_empty": "sometimes",
+          "unclear": "rarely"
+        }
+      }
+    },
+    {
+      "id": "restart_after_week",
+      "kind": "test",
+      "label": "Restart after a week and check error",
+      "short": "Week restart",
+      "howto": "After a week, turn the printer on and record whether MINTEMP BED is still shown.",
+      "who": "anyone",
+      "minutes": 5,
+      "euros": 0,
+      "risk": "low",
+      "links": [],
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "Even after a week"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "mintemp_persists",
+          "label": "MINTEMP persists"
+        },
+        {
+          "id": "clears",
+          "label": "MINTEMP clears"
+        },
+        {
+          "id": "other_error",
+          "label": "Other error"
+        }
+      ],
+      "expect": {
+        "default": {
+          "mintemp_persists": "usually",
+          "clears": "sometimes",
+          "other_error": "rarely"
+        }
+      }
+    }
+  ],
+  "symptoms": [
+    {
+      "id": "print_stop",
+      "scope": "case",
+      "text": "printer stopped before even extruding anything",
+      "short": "Print stopped early",
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "stopped before even"
+        }
+      ]
+    },
+    {
+      "id": "z_level_error",
+      "scope": "case",
+      "text": "Some problem encountered, Z-leveling enforced.",
+      "short": "Z-leveling error",
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "Z-leveling enforced."
+        }
+      ]
+    },
+    {
+      "id": "mintemp_bed",
+      "scope": "case",
+      "text": "ERR: MINTEMP BED",
+      "short": "MINTEMP BED error",
+      "cites": [
+        {
+          "source": "L2",
+          "quote": "ERR: MINTEMP BED"
+        }
+      ]
+    },
+    {
+      "id": "filament_stuck",
+      "scope": "case",
+      "text": "some of the TPU filament is still inside the tube",
+      "short": "TPU stuck in tube",
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "TPU filament is still"
+        }
+      ]
+    },
+    {
+      "id": "unload_fail",
+      "scope": "case",
+      "text": "menu could not be used to unload the filament anymore",
+      "short": "Unload failed",
+      "cites": [
+        {
+          "source": "I0",
+          "quote": "unload the filament"
+        }
+      ]
+    },
+    {
+      "id": "mintemp_bed_readout",
+      "scope": "model",
+      "text": "MINTEMP BED indicates a problem with the heatbed temperature readout.",
+      "short": "Bed readout fault",
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "MINTEMP BED - problem with the heatbed temperature readout.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mintemp_low_ambient",
+      "scope": "model",
+      "text": "MINTEMP occurs when a temperature readout drops below 10 C, including low ambient temperature.",
+      "short": "Low ambient",
+      "cites": [
+        {
+          "source": "W1",
+          "quote": "drops below 10°C",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thermistor_connector_latch",
+      "scope": "model",
+      "text": "The thermistor connector on the RAMBo board has a latch that must snap in place.",
+      "short": "Connector latch",
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "there is a latch on the connector that needs to snap in place",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bed_thermistor_wiring_failure",
+      "scope": "model",
+      "text": "Bed thermistor failures are often in the wires rather than the thermistor itself.",
+      "short": "Bed thermistor wires",
+      "cites": [
+        {
+          "source": "W11",
+          "quote": "The problem is actually not the thermistor itself, rather the wires.",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heated_bed_cable_damage",
+      "scope": "model",
+      "text": "Heated bed cables can be damaged by overtightened zip-ties.",
+      "short": "Zip-tie damage",
+      "cites": [
+        {
+          "source": "W8",
+          "quote": "damaged by an overtightened zip-",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thermistor_swapped_readout",
+      "scope": "model",
+      "text": "Swapping hotend and heated bed thermistor connectors on the Einsy can show which readout is faulty.",
+      "short": "Swap readouts",
+      "cites": [
+        {
+          "source": "W9",
+          "quote": "swapped the hotend and heated bed connectors on the Einsy",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "firmware_thermistor_pin",
+      "scope": "model",
+      "text": "Firmware can be configured to read a thermistor from a different pin than the one wired.",
+      "short": "Firmware pin",
+      "cites": [
+        {
+          "source": "W10",
+          "quote": "firmware wanted to read from T1 which was disconnected",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cold_room_workaround",
+      "scope": "model",
+      "text": "Cold-room MINTEMP can be worked around by warming the heatbed.",
+      "short": "Cold room workaround",
+      "cites": [
+        {
+          "source": "W12",
+          "quote": "blow-dry your heat bed warm",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mintemp_fixed_restart",
+      "scope": "model",
+      "text": "A regained thermistor connection can show MINTEMP fixed and ask for restart, but may not be permanent.",
+      "short": "MINTEMP fixed",
+      "cites": [
+        {
+          "source": "W2",
+          "quote": "MINTEMP fixed",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bed_temperature_sensor",
+      "scope": "model",
+      "text": "The bed temperature sensor may need replacing when MINTEMP BED persists.",
+      "short": "Bed sensor",
+      "cites": [
+        {
+          "source": "W4",
+          "quote": "bed temperature sensor",
+          "check": {
+            "status": "found",
+            "at": "2026-12-09",
+            "via": "search result"
+          }
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "action": "check_extrusion_before_stop",
+      "outcome": "no_extrusion",
+      "symptom": "print_stop",
+      "source": "L1"
+    },
+    {
+      "action": "observe_z_leveling_before_extrusion",
+      "outcome": "z_error_before_extrusion",
+      "symptom": "z_level_error",
+      "source": "L1"
+    },
+    {
+      "action": "wait_15_minutes",
+      "outcome": "must_cancel",
+      "symptom": "print_stop",
+      "source": "L1"
+    },
+    {
+      "action": "cancel_print_job",
+      "outcome": "mintemp_shown",
+      "symptom": "mintemp_bed",
+      "source": "L1"
+    },
+    {
+      "action": "power_cycle_printer",
+      "outcome": "mintemp_persists",
+      "symptom": "mintemp_bed",
+      "source": "L2"
+    },
+    {
+      "action": "restart_after_week",
+      "outcome": "mintemp_persists",
+      "symptom": "mintemp_bed",
+      "source": "L2"
+    },
+    {
+      "action": "cut_filament_at_spool",
+      "outcome": "not_fixed",
+      "symptom": "filament_stuck",
+      "source": "L1"
+    },
+    {
+      "action": "inspect_tube_for_tpu",
+      "outcome": "tpu_present",
+      "symptom": "filament_stuck",
+      "source": "L1"
+    },
+    {
+      "action": "attempt_menu_unload",
+      "outcome": "menu_unusable",
+      "symptom": "unload_fail",
+      "source": "L1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "I0",
+      "type": "log",
+      "title": "Issue: When starting the print, the printer stopped before even extruding anything. It showed the following error message: \"Som",
+      "text": "When starting the print, the printer stopped before even extruding anything. It showed the following error message: \"Some problem encountered, Z-leveling enforced.\" After 15 minutes of waiting, we cancelled the print job. This resulted in the main menu showing the following error: \"ERR: MINTEMP BED\"\nThe menu could not be used to unload the filament anymore so we had to cut it off to take off the spool. So some of the TPU filament is still inside the tube. We turned the printer off."
+    },
+    {
+      "id": "L1",
+      "type": "log",
+      "title": "note, 2026-12-09 15:29",
+      "text": "Reported by Nahal & Dominik: When starting the print, the printer stopped before even extruding anything. It showed the following error message: \"Some problem encountered, Z-leveling enforced.\" After 15 minutes of waiting, we cancelled the print job. This resulted in the main menu showing the following error: \"ERR: MINTEMP BED\"\nThe menu could not be used to unload the filament anymore so we had to cut it off to take off the spool. So some of the TPU filament is still inside the tube. We turned the printer off."
+    },
+    {
+      "id": "L2",
+      "type": "log",
+      "title": "note, 2026-12-09 15:29",
+      "text": "Even after a week, the printer still shows ERR: MINTEMP BED after turning on."
+    },
+    {
+      "id": "F1",
+      "type": "issue",
+      "title": "Prusa 2: Skipping extruder gear (2026-12-09, open)",
+      "text": "Skipping extruder gear"
+    },
+    {
+      "id": "LAB1",
+      "type": "lab",
+      "title": "Lab printers, 2026-12-09 (from the app's database)",
+      "text": "Prusa 1, Prusa i3 MK3S+, down. Prusa XL, Original Prusa XL, degraded. Prusa 2, Prusa i3 MK3S+, down. Prusa 3, Prusa i3 MK3S+, ok. Creality 1, Ender-3 V3 SE, degraded. Creality 2, Ender-3 V3 SE, ok."
+    },
+    {
+      "id": "W1",
+      "type": "web",
+      "title": "Handbook (EN)-Prusa i3 MK3S+ (3.16)",
+      "url": "https://www.fablabnepal.org/storage/uploads/a2983cc5-1ac1-49b4-845c-1021ac2cc41a/Prusa-MKS3i.pdf",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W2",
+      "type": "web",
+      "title": "MINTEMP error and MINTEMP BED | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/article/mintemp-error-and-mintemp-bed_2169",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W3",
+      "type": "web",
+      "title": "Mintemp bed error – Hardware, firmware and software help – Prusa3D Forum",
+      "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-hardware-firmware-and-software-help/mintemp-bed-error-5"
+    },
+    {
+      "id": "W4",
+      "type": "web",
+      "title": "How to Resolve Mintemp Bed Error on Prusa MK3S",
+      "url": "https://www.youtube.com/watch?v=6psXJMgedAY",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W5",
+      "type": "web",
+      "title": "How to disable 'Err: MINTEMP' - Page 2 – User mods - OctoPrint, enclosures, nozzles, ... – Prusa3D Forum",
+      "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-user-mods-octoprint-enclosures-nozzles/how-to-disable-err-mintemp/paged/2"
+    },
+    {
+      "id": "W6",
+      "type": "web",
+      "title": "MK3S hot end thermistor seems to read 7-9 centigrade to low?! - Replacement agrees ?! – Hardware, firmware and software help – Prusa3D Forum",
+      "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-hardware-firmware-and-software-help/mk3s-hot-end-thermistor-seems-to-read-7-9-centigrade-to-low-replacement-agrees"
+    },
+    {
+      "id": "W7",
+      "type": "web",
+      "title": "Thermal Anomaly 3_13_1 MK3S+ · Issue #4431 · prusa3d/Prusa-Firmware · GitHub",
+      "url": "https://github.com/prusa3d/Prusa-Firmware/issues/4431"
+    },
+    {
+      "id": "W8",
+      "type": "web",
+      "title": "Selftest failed (MK3/MK3S/MK3S+) | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/article/selftest-failed-mk3-mk3s-mk3s_2045",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W9",
+      "type": "web",
+      "title": "MINTEMP but hotend temp stays 0 after swapping thermistors – Hardware, firmware and software help – Prusa3D Forum",
+      "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-hardware-firmware-and-software-help/mintemp-error-but-hotend-temp-stays-0-after-swapping-thermistors",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W10",
+      "type": "web",
+      "title": "Board or thermistor problem? Prusa reads low when above 150 C – Hardware, firmware and software help – Prusa3D Forum",
+      "url": "https://forum.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-hardware-firmware-and-software-help/board-or-thermistor-problem-prusa-reads-low-when-above-150-c",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W11",
+      "type": "web",
+      "title": "Bed Thermistor - failing - MINTEMP BED - known issue? – Hardware, firmware and software help – Prusa3D Forum",
+      "url": "https://forum.prusa3d.com/forum/hardware-firmware-and-software-help/bed-thermistor-failing-known-issue",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W12",
+      "type": "web",
+      "title": "MINTEMP, THERMAL RUNAWAY - dealing with cold room issues on Prusa MK3 and Mini printers",
+      "url": "https://www.youtube.com/watch?v=ouMLaSi1HFo",
+      "check": {
+        "status": "loads",
+        "at": "2026-12-09"
+      }
+    },
+    {
+      "id": "W13",
+      "type": "web",
+      "title": "Mintemp error bed #12207 (MINI) | Prusa Knowledge Base",
+      "url": "https://help.prusa3d.com/article/mintemp-error-bed-12207-mini_154837"
+    }
+  ]
+}

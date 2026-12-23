@@ -22,6 +22,7 @@ Vercel (free)            Supabase (free)
 - `app/src/router.tsx`: all routes. `app/src/nav.ts`: navigation items.
 - `app/src/components/`: shared UI (e.g. `AppLayout`).
 - `app/src/pages/`: one file per route until a section grows; then move it to `app/src/features/<section>/` (components, hooks and queries together).
+- `app/src/features/diagnosis/`: the troubleshooter. `engine.mjs` and `sources.mjs` are plain JS with `.d.mts` types, shared with `prototypes/diagnosis-engine/` (its Node scripts and page re-export them). `pipeline.mjs` is the graph-building pipeline (prompts, quote checks), shared with `prototypes/diagnosis-engine/build-graph.mjs`; the app runs it in the manager's tab (`regenerate.ts`) and makes each model call, search and page fetch through the `graph-step` Edge Function. Dev-only page `/dev/troubleshooter` loads the prototype's case files from its server (port 5180) without the database.
 - `app/src/lib/`: clients and helpers (`supabase.ts`).
 - `app/api/`: Vercel functions (only the keep-alive so far).
 - `supabase/migrations/`: every database change, in order. `supabase/functions/`: Edge Functions (Phase 2).
